@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Interview — Talentswype</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0D1117;
+  --card:    #161B22;
+  --card2:   #1E2430;
+  --border:  rgba(255,255,255,0.08);
+  --bstrong: rgba(255,255,255,0.14);
+  --text:    #E6EDF3;
+  --muted:   #8B949E;
+  --hint:    #484F58;
+  --green:   #1D9E75;
+  --gl:      rgba(29,158,117,0.12);
+  --danger:  #F85149;
+  --warning: #E3B341;
+  --r:       16px;
+  --rs:      10px;
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.6;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ===== SCREENS ===== */
+.screen{ display:none; width:100%; max-width:540px; padding:1.5rem; animation:fadeIn .2s ease; }
+.screen.active{ display:block; }
+@keyframes fadeIn{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+/* Interview screen is fixed full-viewport */
+#screen-interview{ max-width:100%; padding:0; position:fixed; inset:0; display:none; flex-direction:column; background:var(--bg); z-index:10; }
+#screen-interview.active{ display:flex; }
+
+/* ===== LOGO ===== */
+.iv-logo{ font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:var(--green); text-align:center; margin-bottom:1.75rem; }
+.iv-logo span{ color:var(--text); }
+
+/* ===== CARD ===== */
+.iv-card{ background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:2rem; }
+
+/* ===== HEADINGS ===== */
+.iv-title{ font-family:'Syne',sans-serif; font-size:22px; font-weight:700; margin-bottom:6px; }
+.iv-sub{ font-size:13px; color:var(--muted); margin-bottom:1.5rem; line-height:1.6; }
+
+/* ===== BUTTONS ===== */
+.iv-btn{ width:100%; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; padding:13px 20px; border-radius:var(--rs); border:none; cursor:pointer; transition:all .2s; letter-spacing:0.3px; display:block; }
+.iv-btn.primary{ background:var(--green); color:#fff; }
+.iv-btn.primary:hover{ background:#0F6E56; }
+.iv-btn.outline{ background:transparent; color:var(--green); border:1px solid var(--green); }
+.iv-btn.outline:hover{ background:var(--gl); }
+.iv-btn:disabled{ opacity:0.45; cursor:not-allowed; }
+.iv-btn-sm{ font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600; padding:8px 18px; border-radius:8px; border:1px solid var(--bstrong); cursor:pointer; background:var(--card2); color:var(--text); transition:all .15s; }
+.iv-btn-sm:hover{ border-color:var(--green); color:var(--green); }
+
+/* ===== SPINNER ===== */
+.iv-spinner{ width:32px; height:32px; border:3px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 14px; }
+@keyframes spin{ to{transform:rotate(360deg)} }
+
+/* ===== LANGUAGE GRID ===== */
+.lang-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:1.5rem; }
+.lang-btn{ padding:10px 12px; border-radius:var(--rs); border:1px solid var(--border); background:var(--card2); color:var(--text); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; text-align:center; transition:all .15s; }
+.lang-btn.sel{ background:var(--gl); border-color:var(--green); color:var(--green); font-weight:600; }
+.lang-btn:hover:not(.sel){ border-color:var(--bstrong); }
+
+/* ===== CAMERA PREVIEW ===== */
+.cam-wrap{ position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:var(--rs); overflow:hidden; margin-bottom:1.25rem; border:1px solid var(--border); }
+#cam-preview{ width:100%; height:100%; object-fit:cover; display:block; transform:scaleX(-1); }
+.cam-status{ position:absolute; bottom:10px; left:10px; display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.65); padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.cam-dot{ width:8px; height:8px; border-radius:50%; background:var(--muted); }
+
+/* ===== RULES ===== */
+.rule-item{ display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); }
+.rule-item:last-child{ border-bottom:none; }
+.rule-icon{ font-size:18px; flex-shrink:0; margin-top:1px; }
+.rule-text{ font-size:13px; line-height:1.6; color:var(--muted); }
+.rule-text strong{ color:var(--text); }
+
+/* ===== PROCTORING BANNER ===== */
+.proctor-banner{ display:none; position:fixed; top:0; left:0; right:0; background:var(--danger); color:#fff; text-align:center; padding:10px 16px; font-size:13px; font-weight:600; z-index:999; animation:sld .2s ease; }
+@keyframes sld{ from{transform:translateY(-100%)} to{transform:none} }
+
+/* ===== INTERVIEW SCREEN LAYOUT ===== */
+.iv-topbar{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--border); flex-shrink:0; gap:12px; }
+.iv-q-label{ font-size:12px; color:var(--muted); font-weight:500; white-space:nowrap; }
+.iv-company{ font-family:'Syne',sans-serif; font-size:14px; font-weight:700; text-align:center; flex:1; }
+.iv-q-type{ font-size:10px; padding:3px 10px; border-radius:20px; background:var(--gl); color:var(--green); font-weight:700; text-transform:capitalize; white-space:nowrap; }
+.iv-pbar{ height:2px; background:var(--border); flex-shrink:0; }
+.iv-pbar-fill{ height:100%; background:var(--green); transition:width .6s ease; width:0%; }
+.iv-question-area{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem 1.5rem; text-align:center; overflow-y:auto; position:relative; }
+
+/* Question text */
+.q-prompt{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:16px; }
+.q-text{ font-family:'Syne',sans-serif; font-size:clamp(17px, 2.8vw, 26px); font-weight:700; line-height:1.45; max-width:680px; color:var(--text); margin-bottom:2rem; }
+
+/* Timer ring */
+.timer-wrap{ position:relative; width:96px; height:96px; margin:0 auto 1.25rem; }
+.timer-svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.t-bg{ fill:none; stroke:var(--border); stroke-width:7; }
+.t-arc{ fill:none; stroke:var(--green); stroke-width:7; stroke-linecap:round; stroke-dasharray:276.46; stroke-dashoffset:0; transition:stroke-dashoffset .9s linear, stroke .4s; }
+.t-arc.warn{ stroke:var(--warning); }
+.t-arc.danger{ stroke:var(--danger); }
+.timer-num{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-family:'Syne',sans-serif; font-size:19px; font-weight:800; color:var(--text); }
+
+/* Recording indicator */
+.rec-ind{ display:none; align-items:center; gap:8px; color:var(--danger); font-size:12px; font-weight:600; margin-bottom:1rem; }
+.rec-dot{ width:10px; height:10px; border-radius:50%; background:var(--danger); animation:pulse 1.1s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.75)} }
+
+/* Reading indicator */
+.reading-ind{ display:none; align-items:center; gap:8px; color:var(--muted); font-size:12px; margin-bottom:1rem; }
+.rdots span{ display:inline-block; opacity:0; animation:rdot .9s infinite; }
+.rdots span:nth-child(2){ animation-delay:.2s; }
+.rdots span:nth-child(3){ animation-delay:.4s; }
+@keyframes rdot{ 0%,100%{opacity:0} 50%{opacity:1} }
+
+/* Camera pip during interview */
+#cam-pip{ position:fixed; top:76px; right:16px; width:130px; aspect-ratio:4/3; object-fit:cover; border-radius:10px; border:2px solid var(--bstrong); transform:scaleX(-1); z-index:20; background:#000; }
+
+/* Bottom bar */
+.iv-bottom{ padding:16px 20px; border-top:1px solid var(--border); display:flex; justify-content:center; gap:10px; flex-shrink:0; }
+
+/* ===== PROCESSING STEPS ===== */
+.steps-list{ list-style:none; margin-top:1.25rem; }
+.step-item{ display:flex; align-items:center; gap:12px; padding:11px 0; font-size:13px; color:var(--muted); border-bottom:1px solid var(--border); }
+.step-item:last-child{ border-bottom:none; }
+.step-item.done{ color:var(--green); }
+.step-item.active{ color:var(--text); font-weight:500; }
+.step-icon{ width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; background:var(--border); color:var(--muted); }
+.step-item.done .step-icon{ background:var(--gl); color:var(--green); }
+.step-item.active .step-icon{ background:transparent; border:2px solid var(--green); overflow:hidden; padding:0; }
+.step-spinner{ width:14px; height:14px; border:2px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; }
+
+/* ===== COMPLETE ===== */
+.check-circle{ width:72px; height:72px; border-radius:50%; background:var(--gl); border:2px solid var(--green); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 1.25rem; animation:pop .4s ease; }
+@keyframes pop{ from{transform:scale(0.4);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .screen{ padding:1rem; }
+  .iv-card{ padding:1.25rem; }
+  .iv-question-area{ padding:1.5rem 1rem; }
+  #cam-pip{ width:90px; top:68px; right:10px; }
+  .q-text{ font-size:17px; }
+  .timer-wrap{ width:78px; height:78px; }
+}
+</style>
+</head>
+<body>
+
+<div class="proctor-banner" id="proctor-banner"></div>
+
+<!-- ===== LOADING ===== -->
+<div class="screen active" id="screen-loading">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card" style="text-align:center;padding:2.5rem">
+    <div class="iv-spinner"></div>
+    <div style="font-size:14px;color:var(--muted)">Setting up your interview...</div>
+  </div>
+</div>
+
+<!-- ===== ERROR ===== -->
+<div class="screen" id="screen-error">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card" style="text-align:center">
+    <div style="font-size:3rem;margin-bottom:1rem">😕</div>
+    <div class="iv-title" id="err-title">Something went wrong</div>
+    <div class="iv-sub" id="err-msg">Please contact the HR team for a new interview link.</div>
+    <button class="iv-btn outline" onclick="history.back()" style="margin-top:1rem">← Go Back</button>
+  </div>
+</div>
+
+<!-- ===== WELCOME ===== -->
+<div class="screen" id="screen-welcome">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card">
+    <div class="iv-title" id="w-title">Hi there 👋</div>
+    <div class="iv-sub">You've been invited to an AI-powered video interview</div>
+    <div style="background:var(--gl);border:1px solid rgba(29,158,117,0.25);border-radius:var(--rs);padding:12px 16px;margin-bottom:1.5rem">
+      <div id="w-role" style="font-weight:600;font-size:14px;margin-bottom:2px"></div>
+      <div id="w-company" style="font-size:12px;color:var(--muted)"></div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px">Choose your language</div>
+    <div class="lang-grid" id="lang-grid"></div>
+    <button class="iv-btn primary" onclick="goToPermissions()">Check Camera & Mic →</button>
+  </div>
+</div>
+
+<!-- ===== PERMISSIONS ===== -->
+<div class="screen" id="screen-permissions">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card">
+    <div class="iv-title">Camera & Microphone</div>
+    <div class="iv-sub">We need camera + mic to record your answers. Your video is processed securely.</div>
+    <div class="cam-wrap">
+      <video id="cam-preview" autoplay muted playsinline></video>
+      <div class="cam-status">
+        <div class="cam-dot" id="cam-dot"></div>
+        <span id="cam-txt">Connecting...</span>
+      </div>
+    </div>
+    <div id="perm-error" style="display:none;background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:var(--rs);padding:12px 14px;font-size:13px;color:var(--danger);margin-bottom:1rem">
+      ⚠️ Camera access denied. Enable camera/mic in your browser settings and refresh.
+    </div>
+    <button class="iv-btn primary" id="to-rules-btn" onclick="goToRules()" disabled>Read the Rules →</button>
+  </div>
+</div>
+
+<!-- ===== RULES ===== -->
+<div class="screen" id="screen-rules">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card">
+    <div class="iv-title">Before you begin</div>
+    <div class="iv-sub">Read carefully — this cannot be paused.</div>
+    <div style="margin-bottom:1.5rem">
+      <div class="rule-item"><div class="rule-icon">🎯</div><div class="rule-text"><strong>6 questions</strong> — about 15 minutes total</div></div>
+      <div class="rule-item"><div class="rule-icon">⏱</div><div class="rule-text"><strong>90 seconds per answer</strong> — auto-submits when time runs out</div></div>
+      <div class="rule-item"><div class="rule-icon">📱</div><div class="rule-text"><strong>No tab switching</strong> — flagged and reported to the HR team</div></div>
+      <div class="rule-item"><div class="rule-icon">🔇</div><div class="rule-text"><strong>Quiet environment</strong> — minimize background noise</div></div>
+      <div class="rule-item"><div class="rule-icon">💡</div><div class="rule-text"><strong>Face a light source</strong> — not a window behind you</div></div>
+      <div class="rule-item"><div class="rule-icon">🔄</div><div class="rule-text"><strong>One sitting</strong> — cannot pause or resume once started</div></div>
+    </div>
+    <div id="gen-questions-bar" style="display:flex;align-items:center;gap:10px;background:var(--gl);border-radius:var(--rs);padding:11px 14px;font-size:13px;color:var(--muted);margin-bottom:1rem">
+      <div class="iv-spinner" style="width:16px;height:16px;border-width:2px;margin:0;flex-shrink:0"></div>
+      <span>Personalising your questions...</span>
+    </div>
+    <button class="iv-btn primary" id="begin-btn" onclick="beginInterview()" disabled>Begin Interview →</button>
+    <p style="font-size:11px;color:var(--hint);text-align:center;margin-top:10px">Fullscreen mode will be requested</p>
+  </div>
+</div>
+
+<!-- ===== INTERVIEW SCREEN ===== -->
+<div class="screen" id="screen-interview">
+  <video id="cam-pip" autoplay muted playsinline></video>
+
+  <!-- Top bar -->
+  <div class="iv-topbar">
+    <div class="iv-q-label">Q <span id="q-num">1</span> / <span id="q-tot">6</span></div>
+    <div class="iv-company" id="iv-company"></div>
+    <div class="iv-q-type" id="q-type">intro</div>
+  </div>
+  <div class="iv-pbar"><div class="iv-pbar-fill" id="pbar-fill"></div></div>
+
+  <!-- Question area -->
+  <div class="iv-question-area">
+    <div class="reading-ind" id="reading-ind">
+      <span style="font-size:14px">🔊</span>
+      <span>Reading question</span>
+      <div class="rdots"><span>•</span><span>•</span><span>•</span></div>
+    </div>
+    <div class="q-prompt">Your question</div>
+    <div class="q-text" id="q-text">Preparing your question...</div>
+    <div class="rec-ind" id="rec-ind"><div class="rec-dot"></div>Recording</div>
+    <div class="timer-wrap" id="timer-wrap" style="display:none">
+      <svg class="timer-svg" viewBox="0 0 100 100">
+        <circle class="t-bg" cx="50" cy="50" r="44"/>
+        <circle class="t-arc" id="t-arc" cx="50" cy="50" r="44"/>
+      </svg>
+      <div class="timer-num" id="timer-num">1:30</div>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="iv-bottom">
+    <button class="iv-btn-sm" id="done-btn" onclick="finishAnswer()" style="display:none;color:var(--danger);border-color:rgba(248,81,73,0.35)">⬛ Done answering</button>
+  </div>
+</div>
+
+<!-- ===== TRANSITION ===== -->
+<div class="screen" id="screen-transition">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card" style="text-align:center;padding:2.5rem">
+    <div style="font-size:3rem;margin-bottom:14px">👍</div>
+    <div class="iv-title" style="margin-bottom:8px">Good answer!</div>
+    <div id="trans-txt" style="font-size:14px;color:var(--muted)">Next question in 3...</div>
+  </div>
+</div>
+
+<!-- ===== PROCESSING ===== -->
+<div class="screen" id="screen-processing">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card">
+    <div class="iv-title">Evaluating your interview</div>
+    <div class="iv-sub">This takes about a minute. <strong style="color:var(--text)">Please don't close this tab.</strong></div>
+    <ul class="steps-list" id="steps-list">
+      <li class="step-item" data-s="0"><div class="step-icon">1</div><span>Uploading video responses</span></li>
+      <li class="step-item" data-s="1"><div class="step-icon">2</div><span>Transcribing your answers</span></li>
+      <li class="step-item" data-s="2"><div class="step-icon">3</div><span>Evaluating performance</span></li>
+      <li class="step-item" data-s="3"><div class="step-icon">4</div><span>Generating HR report</span></li>
+      <li class="step-item" data-s="4"><div class="step-icon">5</div><span>Saving results</span></li>
+    </ul>
+    <div id="proc-error" style="display:none;background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);border-radius:var(--rs);padding:12px 14px;font-size:13px;color:var(--danger);margin-top:1rem"></div>
+  </div>
+</div>
+
+<!-- ===== COMPLETE ===== -->
+<div class="screen" id="screen-complete">
+  <div class="iv-logo">Talent<span>swype</span></div>
+  <div class="iv-card" style="text-align:center">
+    <div class="check-circle">✓</div>
+    <div class="iv-title">Interview Complete!</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;line-height:1.8">
+      Thank you for completing your interview.<br>The HR team will review your responses and reach out soon.
+    </div>
+    <div style="background:var(--gl);border:1px solid rgba(29,158,117,0.25);border-radius:var(--rs);padding:1rem;font-size:13px;color:var(--muted);line-height:1.7">
+      💡 Your AI evaluation report has been sent to the hiring team.<br>Results are typically reviewed within 24–48 hours.
+    </div>
+  </div>
+</div>
+
+<script>
+const DEBUG = true;
+
+/* ===== CONFIG ===== */
+const SUPABASE_URL = 'https://spqinboourgaxwoinypv.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwcWluYm9vdXJnYXh3b2lueXB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0MjUyMjgsImV4cCI6MjA5NTAwMTIyOH0.-lXvnO8nB9tLu-LdptNpRoIv1qE5pcbGRjVD2d8W8oQ';
+const GEMINI_URL   = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyDFrYrC45TVP0cgX5kNwb91qw5tPe_0lhA';
+
+function getH(prefer='return=representation'){
+  return { 'Content-Type':'application/json', 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY, 'Prefer':prefer };
+}
+
+/* ===== LANGUAGES ===== */
+const LANGS = {
+  'English':  'en-IN', 'Hindi':   'hi-IN', 'Tamil':   'ta-IN',
+  'Telugu':   'te-IN', 'Bengali': 'bn-IN', 'Marathi': 'mr-IN',
+  'Kannada':  'kn-IN', 'Gujarati':'gu-IN'
+};
+let selLang = 'English';
+let selLangCode = 'en-IN';
+
+/* ===== STATE ===== */
+let iv = null;            // interview record from DB
+let questions = [];
+let currentQ = 0;
+let procFlags = [];
+let videoBlobs = [];
+let audioBlobs = [];
+let stream = null;
+let vRec = null, aRec = null;
+let vChunks = [], aChunks = [];
+let qTimer = null;
+let timeLeft = 90;
+const Q_TIME = 90;
+
+/* ===== SCREENS ===== */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if(DEBUG) console.log('→', id);
+}
+
+function showErr(title, msg){
+  document.getElementById('err-title').textContent = title || 'Error';
+  document.getElementById('err-msg').textContent   = msg   || 'Please contact the HR team.';
+  show('error');
+}
+
+/* ===== INIT ===== */
+async function init(){
+  const p = new URLSearchParams(window.location.search);
+  const iid = p.get('id');
+  if(!iid){ showErr('Invalid Link', 'No interview ID found in this URL. Check your invitation email.'); return; }
+
+  try{
+    const r = await fetch(
+      SUPABASE_URL + '/rest/v1/interviews?id=eq.' + iid
+      + '&select=*,candidates(id,name,role,experience,skills,email),jobs(id,title,company,description,skills_required)',
+      { headers: getH() }
+    );
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if(!data || !data[0]){ showErr('Not Found', 'This interview link is invalid or has expired.'); return; }
+    iv = data[0];
+
+    if(iv.status === 'completed'){ showErr('Already Completed', 'This interview is already done. Thank you!'); return; }
+    if(DEBUG) console.log('Interview loaded:', iv.id, iv.status);
+
+    setupWelcome();
+    show('welcome');
+
+    // Generate questions in background while candidate reads welcome screen
+    generateQuestions()
+      .then(qs => {
+        questions = qs;
+        if(DEBUG) console.log('Questions ready:', qs.length);
+        document.getElementById('gen-questions-bar').innerHTML =
+          '<span style="color:var(--green)">✓ Questions ready</span>';
+        document.getElementById('gen-questions-bar').style.background = 'rgba(29,158,117,0.08)';
+        document.getElementById('begin-btn').disabled = false;
+      })
+      .catch(e => {
+        if(DEBUG) console.error('Q gen failed:', e);
+        const bar = document.getElementById('gen-questions-bar');
+        bar.innerHTML = '<span style="color:var(--warning)">⚠️ Could not load questions — click Begin to retry</span>';
+        bar.style.background = 'rgba(227,179,65,0.08)';
+        document.getElementById('begin-btn').disabled = false; // let them retry on Begin click
+      });
+
+  } catch(e){
+    if(DEBUG) console.error('init:', e);
+    showErr('Could not load interview', e.message);
+  }
+}
+
+/* ===== SETUP WELCOME ===== */
+function setupWelcome(){
+  const c = iv.candidates || {};
+  const j = iv.jobs || {};
+  document.getElementById('w-title').textContent = 'Hi ' + (c.name ? c.name.split(' ')[0] : 'there') + ' 👋';
+  document.getElementById('w-role').textContent    = j.title || c.role || 'Role Assessment';
+  document.getElementById('w-company').textContent = j.company || 'Talentswype';
+  document.getElementById('iv-company').textContent = j.company || 'Talentswype';
+  document.getElementById('q-tot').textContent = '6';
+
+  // Build language grid
+  const grid = document.getElementById('lang-grid');
+  grid.innerHTML = Object.keys(LANGS).map(name =>
+    `<button class="lang-btn ${name==='English'?'sel':''}" onclick="pickLang('${name}',this)">${name}</button>`
+  ).join('');
+}
+
+function pickLang(name, btn){
+  selLang = name; selLangCode = LANGS[name];
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+/* ===== PERMISSIONS ===== */
+async function goToPermissions(){
+  show('permissions');
+  const dot = document.getElementById('cam-dot');
+  const txt = document.getElementById('cam-txt');
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'user' },
+      audio:{ echoCancellation:true, noiseSuppression:true }
+    });
+    document.getElementById('cam-preview').srcObject = stream;
+    document.getElementById('cam-pip').srcObject     = stream;
+    dot.style.background = 'var(--green)';
+    txt.textContent = 'Camera & mic ready ✓';
+    document.getElementById('to-rules-btn').disabled = false;
+    if(DEBUG) console.log('Camera stream OK');
+  } catch(e){
+    if(DEBUG) console.error('Camera error:', e);
+    dot.style.background = 'var(--danger)';
+    txt.textContent = 'Access denied';
+    document.getElementById('perm-error').style.display = 'block';
+  }
+}
+
+/* ===== RULES ===== */
+function goToRules(){ show('rules'); }
+
+/* ===== GENERATE QUESTIONS ===== */
+async function generateQuestions(){
+  const c = iv.candidates || {};
+  const j = iv.jobs || {};
+  const prompt =
+    `You are an expert HR interviewer for Indian companies.\n`
+    + `Generate exactly 6 interview questions for a ${c.role||'professional'} role.\n`
+    + `Candidate experience: ${c.experience||'not specified'}. Skills: ${c.skills||'general'}.\n`
+    + `Job context: ${j.description||j.title||'General assessment'}.\n\n`
+    + `Requirements:\n`
+    + `- Practical, relevant to India's job market\n`
+    + `- Mix: 1 intro, 2 technical, 1 problem-solving, 1 behavioural, 1 culture-fit\n`
+    + `- Conversational tone, answerable verbally in 60-90 seconds\n\n`
+    + `Return ONLY a valid JSON array, no preamble, no markdown fences:\n`
+    + `[{"question":"...","type":"intro"}]`;
+
+  const r = await fetch(GEMINI_URL, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ contents:[{ parts:[{ text:prompt }] }] })
+  });
+  if(!r.ok) throw new Error('Gemini HTTP ' + r.status);
+  const d = await r.json();
+  if(!d.candidates?.[0]) throw new Error('No Gemini response');
+  const raw = d.candidates[0].content.parts[0].text;
+  const m = raw.match(/\[[\s\S]*\]/);
+  if(!m) throw new Error('Could not parse questions JSON');
+  const qs = JSON.parse(m[0]);
+  if(!Array.isArray(qs) || !qs.length) throw new Error('Empty questions array');
+  return qs.slice(0, 6);
+}
+
+/* ===== BEGIN INTERVIEW ===== */
+async function beginInterview(){
+  const btn = document.getElementById('begin-btn');
+  btn.disabled = true; btn.textContent = 'Starting...';
+
+  // Retry question generation if it failed earlier
+  if(!questions.length){
+    try{ questions = await generateQuestions(); }
+    catch(e){ showErr('Questions Failed', 'Could not generate questions. Please refresh and try again.'); return; }
+  }
+
+  // Fullscreen
+  try{ await document.documentElement.requestFullscreen(); } catch(e){ if(DEBUG) console.warn('Fullscreen denied'); }
+
+  // Proctoring
+  setupProctoring();
+
+  // Update DB status
+  try{
+    await fetch(SUPABASE_URL + '/rest/v1/interviews?id=eq.' + iv.id, {
+      method:'PATCH', headers:getH('return=minimal'),
+      body: JSON.stringify({ status:'in_progress', questions })
+    });
+  } catch(e){ if(DEBUG) console.warn('Status update failed:', e); }
+
+  show('interview');
+  showQuestion(0);
+}
+
+/* ===== PROCTORING ===== */
+function setupProctoring(){
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden && currentQ < questions.length){
+      procFlags.push({ type:'tab_switch', timestamp:new Date().toISOString() });
+      showProctorWarning('⚠️ Tab switch detected and logged!');
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if(!document.fullscreenElement){
+      procFlags.push({ type:'fullscreen_exit', timestamp:new Date().toISOString() });
+      showProctorWarning('⚠️ Fullscreen exit logged! Please return to fullscreen.');
+    }
+  });
+}
+
+function showProctorWarning(msg){
+  const el = document.getElementById('proctor-banner');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4500);
+}
+
+/* ===== SHOW QUESTION ===== */
+function showQuestion(idx){
+  currentQ = idx;
+  const q = questions[idx];
+  document.getElementById('q-num').textContent  = idx + 1;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('q-type').textContent = (q.type || 'question').replace(/-/g,' ');
+  document.getElementById('pbar-fill').style.width = (idx / questions.length * 100) + '%';
+
+  // Hide recording controls until TTS finishes
+  document.getElementById('rec-ind').style.display   = 'none';
+  document.getElementById('timer-wrap').style.display = 'none';
+  document.getElementById('done-btn').style.display   = 'none';
+  document.getElementById('reading-ind').style.display = 'flex';
+
+  readAloud(q.question, () => {
+    document.getElementById('reading-ind').style.display = 'none';
+    startRecording();
+  });
+}
+
+/* ===== TTS ===== */
+function readAloud(text, cb){
+  if(!window.speechSynthesis){ setTimeout(cb, 1800); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = selLangCode; u.rate = 0.88; u.pitch = 1; u.volume = 1;
+  u.onend   = cb;
+  u.onerror = () => cb();
+  window.speechSynthesis.speak(u);
+}
+
+/* ===== RECORDING ===== */
+function mimeSupported(types){
+  for(const t of types) if(MediaRecorder.isTypeSupported(t)) return t;
+  return '';
+}
+
+function startRecording(){
+  if(!stream){ if(DEBUG) console.error('No stream'); return; }
+  vChunks = []; aChunks = [];
+
+  // Video recorder
+  const vm = mimeSupported(['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4']);
+  vRec = new MediaRecorder(stream, vm ? {mimeType:vm} : {});
+  vRec.ondataavailable = e => { if(e.data.size > 0) vChunks.push(e.data); };
+  vRec.start(1000);
+
+  // Audio-only recorder (for Gemini transcription)
+  const audioTracks = stream.getAudioTracks();
+  if(audioTracks.length){
+    const aStream = new MediaStream(audioTracks);
+    const am = mimeSupported(['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/ogg']);
+    aRec = new MediaRecorder(aStream, am ? {mimeType:am} : {});
+    aRec.ondataavailable = e => { if(e.data.size > 0) aChunks.push(e.data); };
+    aRec.start(1000);
+  }
+
+  // UI
+  document.getElementById('rec-ind').style.display   = 'flex';
+  document.getElementById('timer-wrap').style.display = 'block';
+  document.getElementById('done-btn').style.display   = 'inline-block';
+
+  // Countdown
+  timeLeft = Q_TIME;
+  updateTimer(timeLeft);
+  qTimer = setInterval(() => {
+    timeLeft--;
+    updateTimer(timeLeft);
+    if(timeLeft <= 0){ clearInterval(qTimer); qTimer = null; finishAnswer(); }
+  }, 1000);
+
+  if(DEBUG) console.log('Recording Q' + (currentQ+1));
+}
+
+function updateTimer(t){
+  const circ = 276.46; // 2π×44
+  const off  = circ * (1 - t / Q_TIME);
+  const arc  = document.getElementById('t-arc');
+  arc.style.strokeDashoffset = off;
+  arc.className = 't-arc' + (t <= 10 ? ' danger' : t <= 30 ? ' warn' : '');
+  const m = Math.floor(t/60), s = t%60;
+  document.getElementById('timer-num').textContent = m + ':' + String(s).padStart(2,'0');
+}
+
+async function finishAnswer(){
+  if(qTimer){ clearInterval(qTimer); qTimer = null; }
+  document.getElementById('rec-ind').style.display   = 'none';
+  document.getElementById('timer-wrap').style.display = 'none';
+  document.getElementById('done-btn').style.display   = 'none';
+
+  const {vBlob, aBlob} = await stopRecorders();
+  videoBlobs.push(vBlob);
+  audioBlobs.push(aBlob);
+  if(DEBUG) console.log(`Q${currentQ+1} recorded — video:${Math.round(vBlob.size/1024)}KB audio:${Math.round(aBlob.size/1024)}KB`);
+
+  if(currentQ < questions.length - 1){
+    showTransition(() => { show('interview'); showQuestion(currentQ + 1); });
+  } else {
+    processInterview();
+  }
+}
+
+function stopRecorders(){
+  return new Promise(res => {
+    let vDone = false, aDone = false;
+    let vB, aB;
+    const check = () => { if(vDone && aDone) res({vBlob:vB, aBlob:aB}); };
+
+    if(vRec && vRec.state !== 'inactive'){
+      vRec.onstop = () => { vB = new Blob(vChunks, {type: vRec.mimeType || 'video/webm'}); vDone = true; check(); };
+      vRec.stop();
+    } else { vB = new Blob([], {type:'video/webm'}); vDone = true; }
+
+    if(aRec && aRec.state !== 'inactive'){
+      aRec.onstop = () => { aB = new Blob(aChunks, {type: aRec.mimeType || 'audio/webm'}); aDone = true; check(); };
+      aRec.stop();
+    } else { aB = new Blob([], {type:'audio/webm'}); aDone = true; }
+  });
+}
+
+/* ===== TRANSITION ===== */
+function showTransition(cb){
+  show('transition');
+  let c = 3;
+  document.getElementById('trans-txt').textContent = 'Next question in ' + c + '...';
+  const id = setInterval(() => {
+    c--;
+    if(c <= 0){ clearInterval(id); cb(); }
+    else document.getElementById('trans-txt').textContent = 'Next question in ' + c + '...';
+  }, 1000);
+}
+
+/* ===== PROCESSING ===== */
+async function processInterview(){
+  show('processing');
+  try{ if(document.fullscreenElement) await document.exitFullscreen(); } catch(e){}
+  if(stream) stream.getTracks().forEach(t => t.stop());
+
+  const setStep = (idx, state) => {
+    document.querySelectorAll('.step-item').forEach(el => {
+      const i = parseInt(el.dataset.s);
+      if(i < idx){ el.className = 'step-item done'; el.querySelector('.step-icon').textContent = '✓'; }
+      else if(i === idx){ el.className = 'step-item active'; el.querySelector('.step-icon').innerHTML = '<div class="step-spinner"></div>'; }
+      else { el.className = 'step-item'; }
+    });
+  };
+
+  try{
+    const transcripts = [], videoUrls = [], evaluations = [];
+
+    // STEP 0 — Upload videos
+    setStep(0, 'active');
+    for(let i = 0; i < videoBlobs.length; i++){
+      try{ videoUrls.push(await uploadVideo(videoBlobs[i], iv.id, i)); }
+      catch(e){ if(DEBUG) console.warn('Upload failed Q'+i, e.message); videoUrls.push(null); }
+    }
+
+    // STEP 1 — Transcribe
+    setStep(1, 'active');
+    for(let i = 0; i < audioBlobs.length; i++){
+      transcripts.push(await transcribeAudio(audioBlobs[i]));
+      if(DEBUG) console.log('Transcript Q'+(i+1)+':', transcripts[i].substring(0,80));
+    }
+
+    // STEP 2 — Evaluate
+    setStep(2, 'active');
+    const cRole = (iv.candidates && iv.candidates.role) || 'professional';
+    for(let i = 0; i < questions.length; i++){
+      evaluations.push(await evaluateAnswer(questions[i].question, transcripts[i]||'', cRole));
+    }
+
+    // Overall score (0-100)
+    const avg = evaluations.reduce((s,e) => s + (e.score||5), 0) / evaluations.length;
+    const overall = Math.round(avg * 10);
+
+    // STEP 3 — Report
+    setStep(3, 'active');
+    const report = await generateReport(iv.candidates||{}, cRole, evaluations, transcripts, questions);
+
+    // STEP 4 — Save
+    setStep(4, 'active');
+    const answers = questions.map((q,i) => ({
+      question_index: i, question: q.question, type: q.type,
+      transcript: transcripts[i]||'', video_url: videoUrls[i]||null,
+      evaluation: evaluations[i]||{}
+    }));
+
+    await Promise.all([
+      fetch(SUPABASE_URL + '/rest/v1/interviews?id=eq.' + iv.id, {
+        method:'PATCH', headers:getH('return=minimal'),
+        body: JSON.stringify({ status:'completed', answers, overall_score:overall, ai_report:report, proctoring_flags:procFlags, completed_at:new Date().toISOString() })
+      }),
+      fetch(SUPABASE_URL + '/rest/v1/candidates?id=eq.' + iv.candidate_id, {
+        method:'PATCH', headers:getH('return=minimal'),
+        body: JSON.stringify({ score: overall })
+      })
+    ]);
+
+    if(DEBUG) console.log('Interview saved! Score:', overall);
+    document.querySelectorAll('.step-item').forEach(el => { el.className='step-item done'; el.querySelector('.step-icon').textContent='✓'; });
+    setTimeout(() => show('complete'), 700);
+
+  } catch(e){
+    if(DEBUG) console.error('Processing error:', e);
+    const el = document.getElementById('proc-error');
+    el.textContent = 'Error: ' + e.message + '. Please contact HR support.';
+    el.style.display = 'block';
+  }
+}
+
+/* ===== GEMINI: TRANSCRIBE ===== */
+async function transcribeAudio(blob){
+  if(!blob || blob.size < 200) return '[No audio recorded]';
+  try{
+    const b64 = await blobToB64(blob);
+    const mime = blob.type || 'audio/webm';
+    const r = await fetch(GEMINI_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ contents:[{ parts:[
+        { text:'Transcribe this interview audio answer accurately. Return ONLY the transcript text, nothing else. If unclear, transcribe as best you can.' },
+        { inline_data:{ mime_type:mime, data:b64 } }
+      ]}]})
+    });
+    if(!r.ok) throw new Error('Gemini HTTP ' + r.status);
+    const d = await r.json();
+    return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '[Could not transcribe]';
+  } catch(e){
+    if(DEBUG) console.warn('Transcription failed:', e.message);
+    return '[Transcription unavailable — audio may be unclear]';
+  }
+}
+
+/* ===== GEMINI: EVALUATE ===== */
+async function evaluateAnswer(question, transcript, role){
+  const prompt =
+    `You are an expert recruitment evaluator for Indian companies.\n`
+    + `Role: ${role}\nQuestion: ${question}\nCandidate answer: ${transcript||'[No answer provided]'}\n\n`
+    + `Score 0-10 on each dimension.\n`
+    + `Return ONLY valid JSON, no preamble:\n`
+    + `{"score":7,"relevance":8,"depth":6,"communication":7,"confidence":7,"strengths":"Clear and structured","improvements":"Add specific examples","red_flags":""}`;
+  try{
+    const r = await fetch(GEMINI_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}]}) });
+    if(!r.ok) throw new Error('API error');
+    const d = await r.json();
+    const text = d.candidates[0].content.parts[0].text;
+    const m = text.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error('No JSON');
+    return JSON.parse(m[0]);
+  } catch(e){
+    if(DEBUG) console.warn('Evaluation failed:', e.message);
+    return { score:5, relevance:5, depth:5, communication:5, confidence:5, strengths:'Could not evaluate', improvements:'', red_flags:'' };
+  }
+}
+
+/* ===== GEMINI: HR REPORT ===== */
+async function generateReport(candidate, role, evaluations, transcripts, questions){
+  const scores = JSON.stringify(evaluations.map((e,i) => ({ q:questions[i]?.question, type:questions[i]?.type, score:e.score, flags:e.red_flags })));
+  const sample = transcripts.slice(0,4).join('\n\n---\n\n').substring(0, 2800);
+  const prompt =
+    `You are a senior HR consultant writing a candidate evaluation for an Indian company.\n`
+    + `Candidate: ${candidate.name||'Candidate'} | Role: ${role}\n`
+    + `Experience: ${candidate.experience||'Not specified'} | Skills: ${candidate.skills||'Not specified'}\n`
+    + `Question Scores (0-10): ${scores}\n`
+    + `Answer Samples:\n${sample}\n\n`
+    + `Write a structured HR evaluation report with these sections:\n`
+    + `1. Executive Summary (3-4 sentences)\n`
+    + `2. Communication Skills\n`
+    + `3. Technical / Role Fit\n`
+    + `4. Behavioural Indicators\n`
+    + `5. Red Flags (write "None identified" if none)\n`
+    + `6. Recommendation: Strong Hire / Hire / Maybe / Pass\n`
+    + `7. Suggested follow-up questions (2-3)\n\n`
+    + `Tone: Professional, direct, useful to a busy Indian HR manager.\n`
+    + `Length: 300-400 words. Always in English.`;
+  try{
+    const r = await fetch(GEMINI_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}]}) });
+    if(!r.ok) throw new Error('API error');
+    const d = await r.json();
+    return d.candidates[0].content.parts[0].text;
+  } catch(e){
+    if(DEBUG) console.warn('Report generation failed:', e.message);
+    return `Interview completed. Scores: ${scores}\n\nManual evaluation recommended.`;
+  }
+}
+
+/* ===== UPLOAD VIDEO ===== */
+async function uploadVideo(blob, interviewId, idx){
+  const path = interviewId + '/answer_' + idx + '.webm';
+  const r = await fetch(SUPABASE_URL + '/storage/v1/object/interviews/' + path, {
+    method:'POST',
+    headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY, 'Content-Type':blob.type||'video/webm', 'x-upsert':'true' },
+    body: blob
+  });
+  if(!r.ok){ const t = await r.text(); throw new Error(t.substring(0,100)); }
+  return SUPABASE_URL + '/storage/v1/object/public/interviews/' + path;
+}
+
+/* ===== UTIL ===== */
+function blobToB64(blob){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload  = () => res(fr.result.split(',')[1]);
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talentswype — India's Smarter Recruitment Platform</title>
+<meta name="description" content="Two-sided AI recruitment marketplace for India. HRs see AI interview scores before spending a single credit. Candidates browse jobs and apply in one click.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN SYSTEM ===== */
+:root {
+  --green: #1D9E75;
+  --green-dark: #0F6E56;
+  --green-light: #E1F5EE;
+  --green-mid: #5DCAA5;
+  --bg: #F7F8F5;
+  --bg-card: #FFFFFF;
+  --text: #1A1A18;
+  --text-muted: #6B6B65;
+  --text-hint: #A0A099;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.14);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+/* ===== TOPBAR ===== */
+.topbar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 58px; position: sticky; top: 0; z-index: 50; }
+.logo { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--green); letter-spacing: -0.5px; cursor: pointer; }
+.logo span { color: var(--text); }
+.nav { display: flex; gap: 4px; }
+.nav-btn { padding: 7px 16px; border-radius: 20px; border: none; background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--text-muted); transition: all .18s; }
+.nav-btn.active { background: var(--green); color: #fff; }
+.nav-btn:hover:not(.active) { background: var(--green-light); color: var(--green-dark); }
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ===== SUB-TABS ===== */
+.sub-tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 5px; box-shadow: var(--shadow); align-items: center; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.sub-tabs::-webkit-scrollbar { display: none; }
+.sub-tab { padding: 8px 16px; border-radius: 10px; border: none; background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all .18s; white-space: nowrap; }
+.sub-tab.active { background: var(--green); color: #fff; }
+.sub-tab:hover:not(.active) { background: var(--green-light); color: var(--green-dark); }
+.sub-tabs-action { margin-left: auto; }
+.sub-tab-content { display: none; }
+.sub-tab-content.active { display: block; }
+
+/* ===== HR WELCOME BAR ===== */
+.hr-welcome-bar { background: linear-gradient(135deg, var(--green-light) 0%, #d4f0e7 100%); border: 1px solid var(--green-mid); border-radius: var(--radius-sm); padding: 9px 16px; font-size: 13px; color: var(--green-dark); font-weight: 500; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hr-welcome-bar.hidden { display: none; }
+
+/* ===== STATS ===== */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; box-shadow: var(--shadow); }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 4px; }
+.stat-lbl { font-size: 12px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ===== FILTER BAR ===== */
+.filter-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; box-shadow: var(--shadow); }
+.filter-bar input, .filter-bar select { font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; transition: border-color .15s; }
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--green); }
+.filter-bar input { width: 210px; }
+
+/* ===== AVATARS ===== */
+.avatar { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 12px; flex-shrink: 0; }
+.av-0 { background: #E1F5EE; color: #0F6E56; }
+.av-1 { background: #EEEDFE; color: #534AB7; }
+.av-2 { background: #FAECE7; color: #993C1D; }
+.av-3 { background: #E6F1FB; color: #185FA5; }
+.av-4 { background: #FAEEDA; color: #854F0B; }
+
+/* ===== CANDIDATE CARDS ===== */
+.candidates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.cand-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s, border-color .15s; cursor: pointer; position: relative; }
+.cand-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.09); border-color: var(--border-strong); }
+.cand-card.shortlisted { border-color: var(--green); border-width: 1.5px; }
+.shortlist-dot { position: absolute; top: 14px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: none; }
+.cand-card.shortlisted .shortlist-dot { display: block; }
+.cname { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.crole { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+.tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); font-weight: 500; }
+.score-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 12px; }
+.score-lbl { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.score-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.sh { background: #E1F5EE; color: #0F6E56; }
+.sm { background: #FAEEDA; color: #854F0B; }
+.sl { background: #FCEBEB; color: #A32D2D; }
+.card-actions { display: flex; gap: 8px; }
+
+/* ===== BUTTONS ===== */
+.btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-muted); cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 5px; }
+.btn:hover { background: var(--bg); border-color: var(--text-muted); color: var(--text); }
+.btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.btn.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.btn.saved { background: var(--green-light); color: var(--green-dark); border-color: var(--green-mid); }
+.btn.sm { font-size: 11px; padding: 4px 10px; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ===== JOB CARDS ===== */
+.jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.job-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; }
+.job-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.09); }
+.job-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 10px; }
+.job-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 3px; line-height: 1.3; }
+.job-company { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.job-badge { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: var(--green-light); color: var(--green-dark); white-space: nowrap; flex-shrink: 0; border: 1px solid rgba(29,158,117,0.2); }
+.job-meta-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0; }
+.job-meta { font-size: 12px; color: var(--text-muted); }
+.job-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin: 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.job-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+.applicant-count { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+/* ===== TOGGLE SWITCH ===== */
+.toggle { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--border-strong); border-radius: 22px; transition: .2s; }
+.toggle-slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+input:checked + .toggle-slider { background: var(--green); }
+input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+/* ===== STATUS BADGES ===== */
+.status-badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+.status-applied     { background: #F0F0F0; color: #555; }
+.status-viewed      { background: #E6F1FB; color: #185FA5; }
+.status-shortlisted { background: var(--green-light); color: var(--green-dark); }
+.status-rejected    { background: #FCEBEB; color: #A32D2D; }
+.status-hired       { background: #FAEEDA; color: #854F0B; }
+
+/* ===== APPLICANTS LIST ===== */
+.applicant-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.applicant-row:last-child { border-bottom: none; }
+.app-info { flex: 1; min-width: 0; }
+.app-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.app-meta { font-size: 12px; color: var(--text-muted); }
+.app-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+.status-select { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); color: var(--text); outline: none; cursor: pointer; transition: border-color .15s; }
+.status-select:focus { border-color: var(--green); }
+
+/* ===== MY APPLICATIONS ===== */
+.apps-list { display: flex; flex-direction: column; gap: 10px; }
+.app-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border-color .15s; }
+.app-card:hover { border-color: var(--border-strong); }
+.app-job-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.app-job-meta { font-size: 12px; color: var(--text-muted); }
+
+/* ===== PROFILE FORM ===== */
+.form-wrap { max-width: 580px; margin: 0 auto; }
+.form-hero { margin-bottom: 1.75rem; }
+.form-hero h1 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+.form-hero p { font-size: 14px; color: var(--text-muted); }
+.form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fg { margin-bottom: 1rem; }
+.fg label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.fg input, .fg select, .fg textarea { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); outline: none; transition: border-color .15s; }
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--green); background: #fff; }
+.fg textarea { resize: vertical; min-height: 90px; }
+.submit-btn { width: 100%; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; padding: 13px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; transition: background .15s; margin-top: 8px; letter-spacing: 0.2px; }
+.submit-btn:hover { background: var(--green-dark); }
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.success-banner { display: none; background: var(--green-light); border: 1px solid var(--green-mid); color: var(--green-dark); border-radius: var(--radius-sm); padding: 1rem 1.25rem; text-align: center; margin-top: 1rem; font-size: 14px; font-weight: 500; }
+.error-banner { display: none; background: #FCEBEB; border: 1px solid #F09595; color: #A32D2D; border-radius: var(--radius-sm); padding: 1rem 1.25rem; text-align: center; margin-top: 1rem; font-size: 14px; }
+
+/* ===== MODALS ===== */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.38); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg-card); border-radius: var(--radius); padding: 1.75rem; width: 460px; max-width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.2); animation: slideUp .2s ease; }
+.modal.wide { width: 620px; }
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; gap: 12px; }
+.modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2; }
+.modal-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); line-height: 1; padding: 2px; flex-shrink: 0; transition: color .15s; }
+.close-btn:hover { color: var(--text); }
+
+/* ===== CANDIDATE PROFILE MODAL INTERNALS ===== */
+.detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.detail-row:last-child { border-bottom: none; }
+.dk { color: var(--text-muted); font-weight: 500; }
+.unlock-box { background: var(--bg); border: 1.5px dashed var(--border-strong); border-radius: var(--radius); padding: 1.25rem; text-align: center; margin-top: 1.25rem; }
+.unlock-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.unlock-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+/* ===== LOADING & EMPTY ===== */
+.loading { text-align: center; padding: 4rem; color: var(--text-muted); font-size: 14px; }
+.spinner { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 4rem; color: var(--text-muted); font-size: 14px; }
+
+/* ===== TOAST ===== */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transform: translateY(8px); transition: all .22s; z-index: 999; pointer-events: none; max-width: 280px; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== PROFILE ALREADY SUBMITTED STATE ===== */
+.profile-submitted { background: var(--green-light); border: 1px solid var(--green-mid); border-radius: var(--radius); padding: 1.5rem; text-align: center; margin-top: 1rem; }
+.profile-submitted h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--green-dark); margin-bottom: 6px; }
+.profile-submitted p { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  .page { padding: 1rem; }
+  .topbar { padding: 0 1rem; }
+  .jobs-grid { grid-template-columns: 1fr; }
+  .app-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .sub-tabs { gap: 3px; }
+  .sub-tab { font-size: 12px; padding: 7px 12px; }
+  .applicant-row { flex-wrap: wrap; }
+  .app-right { flex-direction: row; align-items: center; }
+  .modal.wide { width: 100%; }
+  .filter-bar input { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <div class="logo" onclick="switchPage('hr', document.getElementById('nav-hr'))">Talent<span>swype</span></div>
+  <div class="nav">
+    <button class="nav-btn active" id="nav-hr" onclick="switchPage('hr', this)">💼 HR Dashboard</button>
+    <button class="nav-btn" id="nav-apply" onclick="switchPage('apply', this)">👤 Job Seekers</button>
+  </div>
+</div>
+
+<!-- ===== HR PAGE ===== -->
+<div class="page active" id="page-hr">
+
+  <!-- HR Welcome Bar -->
+  <div class="hr-welcome-bar hidden" id="hr-welcome-bar">
+    <span id="hr-welcome-text">👋 Welcome</span>
+    <button class="btn sm" onclick="showHROnboarding()">Switch Account</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-lbl">Total candidates</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-short">0</div><div class="stat-lbl">Shortlisted</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-jobs">—</div><div class="stat-lbl">Jobs Posted</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-ai">—</div><div class="stat-lbl">AI Interviews</div></div>
+  </div>
+
+  <!-- HR Sub-Tabs -->
+  <div class="sub-tabs">
+    <button class="sub-tab active" id="hr-tab-candidates" onclick="switchHRTab('candidates', this)">👥 Candidates</button>
+    <button class="sub-tab" id="hr-tab-jobs" onclick="switchHRTab('jobs', this)">💼 Jobs</button>
+    <button class="sub-tab" id="hr-tab-shortlisted" onclick="switchHRTab('shortlisted', this)">⭐ Shortlisted</button>
+    <div class="sub-tabs-action">
+      <button class="btn primary" id="post-job-btn" onclick="openPostJobModal()" style="font-size:13px;padding:8px 16px">+ Post a Job</button>
+    </div>
+  </div>
+
+  <!-- Candidates Tab -->
+  <div class="sub-tab-content active" id="hr-content-candidates">
+    <div class="filter-bar">
+      <input type="text" id="search" placeholder="Search name or skill..." oninput="applyFilters()">
+      <select id="role-f" onchange="applyFilters()">
+        <option value="">All roles</option>
+        <option>Frontend Developer</option>
+        <option>Backend Developer</option>
+        <option>Full Stack Developer</option>
+        <option>UI/UX Designer</option>
+        <option>Product Manager</option>
+        <option>Data Analyst</option>
+        <option>DevOps Engineer</option>
+        <option>Mobile Developer</option>
+      </select>
+      <select id="exp-f" onchange="applyFilters()">
+        <option value="">Any experience</option>
+        <option value="0-2">0-2 years</option>
+        <option value="3-5">3-5 years</option>
+        <option value="5+">5+ years</option>
+      </select>
+      <select id="loc-f" onchange="applyFilters()">
+        <option value="">Any location</option>
+        <option>Pune</option><option>Mumbai</option><option>Bangalore</option>
+        <option>Delhi</option><option>Hyderabad</option><option>Chennai</option>
+      </select>
+    </div>
+    <div id="grid-container">
+      <div class="loading"><div class="spinner"></div>Loading candidates...</div>
+    </div>
+  </div>
+
+  <!-- Jobs Tab -->
+  <div class="sub-tab-content" id="hr-content-jobs">
+    <div id="jobs-container">
+      <div class="loading"><div class="spinner"></div>Loading your jobs...</div>
+    </div>
+  </div>
+
+  <!-- Shortlisted Tab -->
+  <div class="sub-tab-content" id="hr-content-shortlisted">
+    <div id="shortlisted-container">
+      <div class="empty">
+        <div style="font-size:2.5rem;margin-bottom:12px">⭐</div>
+        <div style="font-weight:600;margin-bottom:6px">No candidates shortlisted yet</div>
+        <div style="font-size:13px">Go to Candidates tab and click "+ Shortlist" on candidates you like</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== CANDIDATE / JOB SEEKER PAGE ===== -->
+<div class="page" id="page-apply">
+
+  <!-- Candidate Welcome Bar -->
+  <div class="hr-welcome-bar hidden" id="cand-welcome-bar">
+    <span id="cand-welcome-text">👋 Welcome</span>
+    <button class="btn sm" onclick="switchCandTab('dashboard', document.getElementById('cand-tab-dashboard'))" style="background:var(--green);color:#fff;border:none">🏠 Dashboard</button>
+  </div>
+
+  <!-- Candidate Sub-Tabs -->
+  <div class="sub-tabs">
+    <button class="sub-tab active" id="cand-tab-dashboard" onclick="switchCandTab('dashboard', this)">📊 Dashboard</button>
+    <button class="sub-tab" id="cand-tab-browse" onclick="switchCandTab('browse', this)">🔍 Browse Jobs</button>
+    <button class="sub-tab" id="cand-tab-applications" onclick="switchCandTab('applications', this)">📋 My Applications</button>
+    <button class="sub-tab" id="cand-tab-profile" onclick="switchCandTab('profile', this)">👤 My Profile</button>
+  </div>
+
+  <!-- Dashboard Tab -->
+  <div class="sub-tab-content active" id="cand-content-dashboard">
+    <div id="cand-dashboard-container"></div>
+  </div>
+
+  <!-- Browse Jobs Tab -->
+  <div class="sub-tab-content" id="cand-content-browse">
+    <div id="browse-jobs-container">
+      <div class="loading"><div class="spinner"></div>Loading jobs...</div>
+    </div>
+  </div>
+
+  <!-- My Applications Tab -->
+  <div class="sub-tab-content" id="cand-content-applications">
+    <div id="my-apps-container">
+      <div class="loading"><div class="spinner"></div>Loading your applications...</div>
+    </div>
+  </div>
+
+  <!-- My Profile Tab -->
+  <div class="sub-tab-content" id="cand-content-profile">
+    <div class="form-wrap">
+      <div class="form-hero">
+        <div style="margin-bottom:1rem">
+          <button onclick="switchCandTab('dashboard', document.getElementById('cand-tab-dashboard'))" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--text-muted);font-family:'DM Sans',sans-serif;padding:0;display:inline-flex;align-items:center;gap:6px">← Back to Dashboard</button>
+        </div>
+        <h1>Create your profile</h1>
+        <p>Free to join. Get discovered by HRs hiring right now on Talentswype.</p>
+      </div>
+      <div id="profile-form-area">
+        <div class="form-card">
+          <div class="form-row">
+            <div class="fg"><label>Full name *</label><input type="text" id="f-name" placeholder="Priya Sharma"></div>
+            <div class="fg"><label>Email *</label><input type="email" id="f-email" placeholder="priya@email.com"></div>
+          </div>
+          <div class="form-row">
+            <div class="fg">
+              <label>Role / job title *</label>
+              <select id="f-role">
+                <option value="">Select role...</option>
+                <option>Frontend Developer</option><option>Backend Developer</option>
+                <option>Full Stack Developer</option><option>UI/UX Designer</option>
+                <option>Product Manager</option><option>Data Analyst</option>
+                <option>DevOps Engineer</option><option>Mobile Developer</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Years of experience</label>
+              <select id="f-exp">
+                <option value="">Select...</option>
+                <option>0-1 years</option><option>1-2 years</option>
+                <option>2-4 years</option><option>4-6 years</option><option>6+ years</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Location</label><input type="text" id="f-location" placeholder="Pune, Maharashtra"></div>
+            <div class="fg"><label>Phone</label><input type="text" id="f-phone" placeholder="+91 98765 43210"></div>
+          </div>
+          <div class="fg"><label>Top skills (comma separated)</label><input type="text" id="f-skills" placeholder="React, Node.js, Figma, Python..."></div>
+          <div class="fg"><label>Bio</label><textarea id="f-bio" placeholder="Your experience, what you are looking for, what makes you stand out..."></textarea></div>
+          <button class="submit-btn" id="submit-btn" onclick="submitProfile()">Submit my profile →</button>
+          <div class="success-banner" id="success-msg">
+            🎉 Profile submitted! HRs can now discover you.
+            <a href="#" onclick="switchCandTab('browse', document.getElementById('cand-tab-browse'));return false;" style="color:var(--green-dark);margin-left:8px;font-weight:600">Browse Jobs →</a>
+          </div>
+          <div class="error-banner" id="error-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Candidate Profile Modal (HR view) -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-name"></div>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Post Job Modal -->
+<div class="modal-overlay" id="post-job-overlay" onclick="closePostJobModal(event)">
+  <div class="modal wide">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Post a Job</div>
+        <div class="modal-sub">Fill in the details — candidates can apply immediately</div>
+      </div>
+      <button class="close-btn" onclick="closePostJobModal()">&times;</button>
+    </div>
+    <form id="post-job-form" onsubmit="postJob(event)">
+      <div class="form-row">
+        <div class="fg">
+          <label>Job Title *</label>
+          <input type="text" id="pj-title" placeholder="e.g. Senior React Developer" required>
+        </div>
+        <div class="fg">
+          <label>Role Category *</label>
+          <select id="pj-role" required>
+            <option value="">Select...</option>
+            <option>Frontend Developer</option><option>Backend Developer</option>
+            <option>Full Stack Developer</option><option>UI/UX Designer</option>
+            <option>Product Manager</option><option>Data Analyst</option>
+            <option>DevOps Engineer</option><option>Mobile Developer</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="fg">
+          <label>Location</label>
+          <input type="text" id="pj-location" placeholder="Bangalore / Remote / Hybrid">
+        </div>
+        <div class="fg">
+          <label>Experience Required</label>
+          <select id="pj-exp">
+            <option value="">Any experience</option>
+            <option>0-1 years</option><option>1-3 years</option><option>3-5 years</option>
+            <option>5-8 years</option><option>8+ years</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Skills Required <span style="font-weight:400;text-transform:none">(comma separated)</span></label>
+        <input type="text" id="pj-skills" placeholder="React, TypeScript, REST APIs, Git...">
+      </div>
+      <div class="fg">
+        <label>Job Description</label>
+        <textarea id="pj-desc" style="min-height:110px" placeholder="Describe the role, key responsibilities, and what you're looking for in a candidate..."></textarea>
+      </div>
+      <button type="submit" class="submit-btn" id="pj-submit">Post Job →</button>
+    </form>
+  </div>
+</div>
+
+<!-- Applicants Modal -->
+<div class="modal-overlay" id="applicants-overlay" onclick="closeApplicantsModal(event)">
+  <div class="modal wide">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="app-modal-title">Applicants</div>
+        <div class="modal-sub" id="app-modal-sub"></div>
+      </div>
+      <button class="close-btn" onclick="closeApplicantsModal()">&times;</button>
+    </div>
+    <div id="app-list"></div>
+  </div>
+</div>
+
+<!-- HR Onboarding Modal (required — no click-outside close) -->
+<div class="modal-overlay" id="hr-onboard-overlay" style="background:rgba(0,0,0,0.5)">
+  <div class="modal">
+    <div class="modal-head" style="margin-bottom:1.5rem">
+      <div>
+        <div class="logo" style="font-size:18px;margin-bottom:8px">Talent<span style="color:var(--text)">swype</span></div>
+        <div class="modal-title">Welcome, Hiring Manager 👋</div>
+        <div class="modal-sub">Tell us who you are — no account needed</div>
+      </div>
+    </div>
+    <div class="fg"><label>Your name *</label><input type="text" id="hr-name" placeholder="Rahul Verma" onkeydown="if(event.key==='Enter')saveHRProfile()"></div>
+    <div class="fg"><label>Company *</label><input type="text" id="hr-company" placeholder="Infosys, Acme Startup..." onkeydown="if(event.key==='Enter')saveHRProfile()"></div>
+    <button class="submit-btn" id="hr-onboard-btn" onclick="saveHRProfile()">Start Hiring →</button>
+    <p style="font-size:12px;color:var(--text-hint);margin-top:12px;text-align:center">Your session is saved in this browser. Switch anytime.</p>
+  </div>
+</div>
+
+<!-- Send Interview Modal -->
+<div class="modal-overlay" id="send-interview-overlay" onclick="closeSendInterviewModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">📹 Send AI Interview</div>
+        <div class="modal-sub">A unique link will be emailed to the candidate</div>
+      </div>
+      <button class="close-btn" onclick="closeSendInterviewModal()">&times;</button>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:12px">
+      <div style="font-size:1.5rem">👤</div>
+      <div><div style="font-weight:600;font-size:14px" id="si-cand-name">—</div><div style="font-size:12px;color:var(--text-muted)" id="si-cand-role"></div></div>
+    </div>
+    <div class="fg">
+      <label>Link to a job (optional)</label>
+      <select id="si-job-select"><option value="">General Assessment — no specific job</option></select>
+    </div>
+    <div style="background:var(--green-light);border:1px solid rgba(29,158,117,0.25);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--green-dark);margin-bottom:1rem;line-height:1.6">
+      ℹ️ Gemini AI generates 6 role-specific questions. The candidate records video answers (~15 min). You get a full AI evaluation report with scores.
+    </div>
+    <button class="submit-btn" id="si-send-btn" onclick="sendInterview()">Send Interview Invitation →</button>
+    <div id="si-result"></div>
+  </div>
+</div>
+
+<!-- AI Report Modal -->
+<div class="modal-overlay" id="report-modal-overlay" onclick="closeReportModal(event)">
+  <div class="modal wide" style="max-height:90vh">
+    <div class="modal-head">
+      <div class="modal-title" id="report-modal-title">AI Interview Report</div>
+      <button class="close-btn" onclick="closeReportModal()">&times;</button>
+    </div>
+    <div id="report-modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const DEBUG = true;
+
+/* ===== SUPABASE CONFIG ===== */
+const SUPABASE_URL = 'https://spqinboourgaxwoinypv.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwcWluYm9vdXJnYXh3b2lueXB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0MjUyMjgsImV4cCI6MjA5NTAwMTIyOH0.-lXvnO8nB9tLu-LdptNpRoIv1qE5pcbGRjVD2d8W8oQ';
+const GEMINI_KEY  = 'AIzaSyDFrYrC45TVP0cgX5kNwb91qw5tPe_0lhA';
+const GEMINI_URL  = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + 'AIzaSyDFrYrC45TVP0cgX5kNwb91qw5tPe_0lhA';
+const RESEND_KEY  = 're_Y3SKnLW4_FsTDE1jQ7bEaLPQDtpnJH4VD';
+
+function getHeaders(prefer = 'return=representation') {
+  return {
+    'Content-Type': 'application/json',
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY,
+    'Prefer': prefer
+  };
+}
+
+/* ===== STATE ===== */
+const COLORS = ['av-0', 'av-1', 'av-2', 'av-3', 'av-4'];
+let allCandidates = [];
+let shortlisted = new Set();
+let allJobs = [];        // HR's posted jobs
+let activeJobs = [];     // All active jobs for candidates
+let myApplications = []; // Candidate's applications
+let hrSession = null;    // { id, name, company }
+let myCandidateId = null;
+let interviewTargetCandidate = null; // candidate being sent an interview
+
+/* ===== UUID GENERATOR ===== */
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+/* ===== HTML ESCAPE (XSS protection) ===== */
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* ===== SESSION MANAGEMENT ===== */
+function initHRSession() {
+  const stored = localStorage.getItem('ts_hr_session');
+  if (stored) {
+    try {
+      hrSession = JSON.parse(stored);
+      if (DEBUG) console.log('HR session loaded:', hrSession.name);
+      updateHRBanner();
+    } catch(e) {
+      hrSession = null;
+    }
+  }
+}
+
+function initCandidateSession() {
+  myCandidateId = localStorage.getItem('ts_candidate_id');
+  if (DEBUG) console.log('Candidate session:', myCandidateId || 'none');
+  if (myCandidateId) updateCandWelcomeBar();
+}
+
+function updateCandWelcomeBar(name) {
+  const bar = document.getElementById('cand-welcome-bar');
+  if (!bar) return;
+  bar.classList.remove('hidden');
+  if (name) document.getElementById('cand-welcome-text').textContent = '👋 ' + name;
+}
+
+function saveHRProfile() {
+  const name = document.getElementById('hr-name').value.trim();
+  const company = document.getElementById('hr-company').value.trim();
+  if (!name || !company) { showToast('Please fill in your name and company'); return; }
+
+  const btn = document.getElementById('hr-onboard-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  const id = generateUUID();
+  hrSession = { id, name, company };
+  localStorage.setItem('ts_hr_session', JSON.stringify(hrSession));
+
+  document.getElementById('hr-onboard-overlay').classList.remove('open');
+  updateHRBanner();
+  fetchCandidates();
+
+  btn.disabled = false; btn.textContent = 'Start Hiring →';
+  if (DEBUG) console.log('HR session created:', hrSession);
+}
+
+function updateHRBanner() {
+  if (!hrSession) return;
+  document.getElementById('hr-welcome-bar').classList.remove('hidden');
+  document.getElementById('hr-welcome-text').textContent =
+    '👋 ' + escHtml(hrSession.name) + ' · ' + escHtml(hrSession.company);
+}
+
+function showHROnboarding() {
+  document.getElementById('hr-onboard-overlay').classList.add('open');
+}
+
+
+
+/* ===== HR SUB-TABS ===== */
+function switchHRTab(tab, btn) {
+  document.querySelectorAll('#page-hr .sub-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-hr .sub-tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('hr-content-' + tab).classList.add('active');
+
+  if (tab === 'jobs') fetchHRJobs();
+  if (tab === 'shortlisted') renderShortlistedTab();
+}
+
+/* ===== CANDIDATE SUB-TABS ===== */
+function switchCandTab(tab, btn) {
+  document.querySelectorAll('#page-apply .sub-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-apply .sub-tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cand-content-' + tab).classList.add('active');
+
+  if (tab === 'dashboard')    fetchCandidateDashboard();
+  if (tab === 'browse')       fetchActiveJobs();
+  if (tab === 'applications') fetchMyApplications();
+}
+
+/* ===========================
+   CANDIDATE DASHBOARD
+   =========================== */
+async function fetchCandidateDashboard() {
+  const el = document.getElementById('cand-dashboard-container');
+
+  // No profile yet
+  if (!myCandidateId) {
+    el.innerHTML = `
+      <div style="max-width:460px;margin:3rem auto;text-align:center;padding:0 1rem">
+        <div style="font-size:3rem;margin-bottom:1rem">👤</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:8px">No profile yet</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:1.5rem">Create your profile to get discovered by HRs and track your interviews.</div>
+        <button class="btn primary" style="margin:0 auto" onclick="switchCandTab('profile', document.getElementById('cand-tab-profile'))">Create Profile →</button>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Loading dashboard...</div>';
+
+  try {
+    // Fetch candidate + applications + interviews in parallel
+    const [candRes, appRes, ivRes] = await Promise.all([
+      fetch(SUPABASE_URL + '/rest/v1/candidates?id=eq.' + myCandidateId + '&select=*', { headers: getHeaders() }),
+      fetch(SUPABASE_URL + '/rest/v1/applications?candidate_id=eq.' + myCandidateId + '&select=id,status,applied_at,jobs(title,company)', { headers: getHeaders() }),
+      fetch(SUPABASE_URL + '/rest/v1/interviews?candidate_id=eq.' + myCandidateId + '&select=id,status,overall_score,created_at&order=created_at.desc&limit=5', { headers: getHeaders() })
+    ]);
+
+    const [cand]  = candRes.ok  ? await candRes.json()  : [null];
+    const apps    = appRes.ok   ? await appRes.json()   : [];
+    const ivs     = ivRes.ok    ? await ivRes.json()    : [];
+
+    if (!cand) { el.innerHTML = '<div class="empty">Could not load your profile.</div>'; return; }
+
+    // Update welcome bar with real name
+    updateCandWelcomeBar(cand.name);
+
+    const score     = cand.score || 0;
+    const scoreCol  = score >= 80 ? 'var(--green)' : score >= 60 ? '#854F0B' : score > 0 ? '#A32D2D' : 'var(--text-muted)';
+    const totalApps = apps.length;
+    const shortlisted = apps.filter(a => a.status === 'shortlisted' || a.status === 'hired').length;
+    const pending   = ivs.filter(i => i.status === 'invited' || i.status === 'in_progress').length;
+    const completed = ivs.filter(i => i.status === 'completed').length;
+
+    const statusBadge = s => {
+      const map = { applied:'#6B7280', viewed:'#854F0B', shortlisted:'var(--green-dark)', rejected:'#A32D2D', hired:'var(--green)' };
+      return `<span style="font-size:11px;font-weight:600;color:${map[s]||'#6B7280'};background:${map[s]||'#6B7280'}22;padding:2px 8px;border-radius:20px;text-transform:capitalize">${s}</span>`;
+    };
+
+    el.innerHTML = `
+      <!-- Welcome strip -->
+      <div style="display:flex;align-items:center;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.25rem">
+        <div class="avatar av-${Math.floor(Math.random()*5)}" style="flex-shrink:0">${initials(cand.name)}</div>
+        <div style="min-width:0">
+          <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700">${escHtml(cand.name)}</div>
+          <div style="font-size:13px;color:var(--text-muted)">${escHtml(cand.role||'')}${cand.location ? ' · ' + escHtml(cand.location) : ''}</div>
+        </div>
+        <button class="btn" style="margin-left:auto;flex-shrink:0;font-size:12px" onclick="switchCandTab('profile', document.getElementById('cand-tab-profile'))">Edit Profile</button>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stats-row" style="margin-bottom:1.25rem">
+        <div class="stat-card">
+          <div class="stat-num" style="color:${scoreCol}">${score > 0 ? score : '—'}</div>
+          <div class="stat-lbl">AI Interview Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">${totalApps}</div>
+          <div class="stat-lbl">Applications</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--green)">${shortlisted}</div>
+          <div class="stat-lbl">Shortlisted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:${pending > 0 ? '#854F0B' : 'var(--text)'}">${pending}</div>
+          <div class="stat-lbl">Pending Interviews</div>
+        </div>
+      </div>
+
+      <!-- AI Interview status -->
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.25rem">
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:1rem">🤖 AI Interviews</div>
+        ${ivs.length === 0 ? `
+          <div style="text-align:center;padding:1rem 0;color:var(--text-muted);font-size:13px">
+            No interviews yet. They’ll appear here when an HR sends you one.
+          </div>
+        ` : ivs.map(iv => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <div style="font-size:13px;font-weight:500">${iv.status === 'completed' ? '✅ Completed' : iv.status === 'in_progress' ? '⏳ In Progress' : '📨 Invited'}</div>
+              <div style="font-size:11px;color:var(--text-muted)">${new Date(iv.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+            </div>
+            ${iv.status === 'completed' && iv.overall_score ? `<div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:${iv.overall_score>=80?'var(--green)':iv.overall_score>=60?'#854F0B':'#A32D2D'}">${iv.overall_score}<span style="font-size:11px;color:var(--text-muted)">/100</span></div>` : ''}
+            ${iv.status === 'invited' ? `<a href="interview.html?id=${iv.id}" class="btn primary" style="font-size:12px;padding:7px 14px">Start Interview →</a>` : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Recent applications -->
+      ${apps.length > 0 ? `
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.25rem">
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:1rem">📋 Recent Applications</div>
+        ${apps.slice(0,5).map(a => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <div style="font-size:13px;font-weight:500">${escHtml((a.jobs && a.jobs.title) || 'Unknown Job')}</div>
+              <div style="font-size:11px;color:var(--text-muted)">${escHtml((a.jobs && a.jobs.company) || '')} · ${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>
+            </div>
+            ${statusBadge(a.status)}
+          </div>
+        `).join('')}
+        ${apps.length > 5 ? `<div style="font-size:12px;color:var(--text-muted);margin-top:10px;text-align:center">${apps.length - 5} more — <a href="#" onclick="switchCandTab('applications', document.getElementById('cand-tab-applications'));return false" style="color:var(--green)">view all</a></div>` : ''}
+      </div>` : ''}
+
+      <!-- Quick actions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn" onclick="switchCandTab('browse', document.getElementById('cand-tab-browse'))" style="justify-content:center;padding:14px">🔍 Browse Jobs</button>
+        <button class="btn" onclick="switchCandTab('applications', document.getElementById('cand-tab-applications'))" style="justify-content:center;padding:14px">📋 All Applications</button>
+      </div>`;
+
+  } catch(e) {
+    if (DEBUG) console.error('fetchCandidateDashboard:', e);
+    el.innerHTML = '<div class="empty">Could not load dashboard.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+/* ===== UTILITY ===== */
+function initials(name) {
+  return (name || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+function scorePill(s) {
+  if (!s) return '<span class="score-pill sm">Pending</span>';
+  if (s >= 80) return '<span class="score-pill sh">' + s + '/100</span>';
+  if (s >= 60) return '<span class="score-pill sm">' + s + '/100</span>';
+  return '<span class="score-pill sl">' + s + '/100</span>';
+}
+
+function expRange(exp) {
+  const n = parseInt(exp);
+  if (isNaN(n)) return '';
+  if (n <= 2) return '0-2';
+  if (n <= 5) return '3-5';
+  return '5+';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ===========================
+   HR: CANDIDATES TAB (Phase 1)
+   =========================== */
+async function fetchCandidates() {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/candidates?select=*&order=created_at.desc', { headers: getHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    allCandidates = await res.json();
+    if (DEBUG) console.log('Candidates fetched:', allCandidates.length);
+    document.getElementById('s-total').textContent = allCandidates.length;
+    document.getElementById('s-ai').textContent = allCandidates.filter(c => c.score > 0).length;
+    renderGrid(allCandidates);
+  } catch(e) {
+    if (DEBUG) console.error('fetchCandidates:', e);
+    document.getElementById('grid-container').innerHTML =
+      '<div class="empty">Could not load candidates.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+function applyFilters() {
+  const s = document.getElementById('search').value.toLowerCase();
+  const r = document.getElementById('role-f').value;
+  const e = document.getElementById('exp-f').value;
+  const l = document.getElementById('loc-f').value;
+  renderGrid(allCandidates.filter(c => {
+    if (s && !(c.name||'').toLowerCase().includes(s) && !(c.skills||'').toLowerCase().includes(s)) return false;
+    if (r && c.role !== r) return false;
+    if (e && expRange(c.experience) !== e) return false;
+    if (l && !(c.location||'').toLowerCase().includes(l.toLowerCase())) return false;
+    return true;
+  }));
+}
+
+function renderGrid(data) {
+  const el = document.getElementById('grid-container');
+  if (!data.length) { el.innerHTML = '<div class="empty">No candidates found.</div>'; return; }
+  el.innerHTML = '<div class="candidates-grid">' + data.map((c, i) => {
+    const skills = (c.skills||'').split(',').slice(0, 3).map(s => '<span class="tag">' + escHtml(s.trim()) + '</span>').join('');
+    const sl = shortlisted.has(c.id);
+    return '<div class="cand-card' + (sl ? ' shortlisted' : '') + '" id="card-' + c.id + '">'
+      + '<div class="shortlist-dot"></div>'
+      + '<div class="avatar ' + COLORS[i % 5] + '">' + initials(c.name) + '</div>'
+      + '<div class="cname">' + escHtml(c.name) + '</div>'
+      + '<div class="crole">' + escHtml(c.role||'') + (c.experience ? ' · ' + escHtml(c.experience) : '') + (c.location ? ' · ' + escHtml(c.location) : '') + '</div>'
+      + '<div class="tags">' + skills + '</div>'
+      + '<div class="score-row"><span class="score-lbl">AI interview score</span>' + scorePill(c.score) + '</div>'
+      + '<div class="card-actions">'
+      + '<button class="btn' + (sl ? ' saved' : '') + '" onclick="toggleShortlist(\'' + c.id + '\',event)">' + (sl ? '✓ Shortlisted' : '+ Shortlist') + '</button>'
+      + '<button class="btn primary" onclick="openCandidateModal(\'' + c.id + '\')">View profile</button>'
+      + '</div>'
+      + '<button class="btn" onclick="openSendInterviewModal(\'' + c.id + '\')" style="width:100%;justify-content:center;margin-top:8px;color:var(--green);border-color:rgba(29,158,117,0.3)" id="si-btn-' + c.id + '">📹 Send AI Interview</button>'
+      + '</div>';
+  }).join('') + '</div>';
+}
+
+function toggleShortlist(id, e) {
+  e.stopPropagation();
+  if (shortlisted.has(id)) {
+    shortlisted.delete(id);
+  } else {
+    shortlisted.add(id);
+  }
+  // Persist shortlist to localStorage
+  localStorage.setItem('ts_shortlisted', JSON.stringify([...shortlisted]));
+  document.getElementById('s-short').textContent = shortlisted.size;
+  applyFilters();
+  showToast(shortlisted.has(id) ? '⭐ Added to shortlist' : 'Removed from shortlist');
+}
+
+function renderShortlistedTab() {
+  const container = document.getElementById('shortlisted-container');
+  const slist = allCandidates.filter(c => shortlisted.has(c.id));
+  if (!slist.length) {
+    container.innerHTML = '<div class="empty"><div style="font-size:2.5rem;margin-bottom:12px">⭐</div><div style="font-weight:600;margin-bottom:6px">No candidates shortlisted yet</div><div style="font-size:13px">Go to Candidates tab and shortlist candidates you like</div></div>';
+    return;
+  }
+  container.innerHTML = '<div class="candidates-grid">' + slist.map((c, i) => {
+    const skills = (c.skills||'').split(',').slice(0, 3).map(s => '<span class="tag">' + escHtml(s.trim()) + '</span>').join('');
+    return '<div class="cand-card shortlisted">'
+      + '<div class="shortlist-dot"></div>'
+      + '<div class="avatar ' + COLORS[i % 5] + '">' + initials(c.name) + '</div>'
+      + '<div class="cname">' + escHtml(c.name) + '</div>'
+      + '<div class="crole">' + escHtml(c.role||'') + (c.experience ? ' · ' + escHtml(c.experience) : '') + (c.location ? ' · ' + escHtml(c.location) : '') + '</div>'
+      + '<div class="tags">' + skills + '</div>'
+      + '<div class="score-row"><span class="score-lbl">AI interview score</span>' + scorePill(c.score) + '</div>'
+      + '<div class="card-actions">'
+      + '<button class="btn saved" onclick="toggleShortlist(\'' + c.id + '\',event)">✓ Shortlisted</button>'
+      + '<button class="btn primary" onclick="openCandidateModal(\'' + c.id + '\')">View profile</button>'
+      + '</div>'
+      + '<button class="btn" onclick="openSendInterviewModal(\'' + c.id + '\')" style="width:100%;justify-content:center;margin-top:8px;color:var(--green);border-color:rgba(29,158,117,0.3)">📹 Send AI Interview</button>'
+      + '</div>';
+  }).join('') + '</div>';
+}
+
+/* ===== CANDIDATE PROFILE MODAL (HR view) ===== */
+function openCandidateModal(id) {
+  const c = allCandidates.find(x => x.id === id);
+  if (!c) return;
+  const idx = allCandidates.indexOf(c);
+  document.getElementById('modal-name').textContent = c.name;
+  document.getElementById('modal-body').innerHTML =
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:1.25rem">'
+    + '<div class="avatar ' + COLORS[idx % 5] + '" style="margin:0">' + initials(c.name) + '</div>'
+    + '<div><div style="font-weight:600;font-size:14px">' + escHtml(c.role||'—') + '</div>'
+    + '<div style="font-size:13px;color:var(--text-muted)">' + escHtml(c.experience||'') + (c.location ? ' · ' + escHtml(c.location) : '') + '</div></div></div>'
+    + (c.bio ? '<p style="font-size:13px;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.7">' + escHtml(c.bio) + '</p>' : '')
+    + '<div class="detail-row"><span class="dk">Skills</span><span style="font-size:13px;text-align:right;max-width:60%">' + escHtml(c.skills||'—') + '</span></div>'
+    + '<div class="detail-row"><span class="dk">AI Score</span>' + scorePill(c.score) + '</div>'
+    + '<div class="detail-row"><span class="dk">Location</span><span style="font-size:13px">' + escHtml(c.location||'—') + '</span></div>'
+    + '<div class="detail-row"><span class="dk">Experience</span><span style="font-size:13px">' + escHtml(c.experience||'—') + '</span></div>'
+    + '<div class="unlock-box" id="ubox">'
+    + '<div class="unlock-title">🔒 Contact details locked</div>'
+    + '<div class="unlock-sub">Use 1 credit to unlock ' + escHtml(c.name.split(' ')[0]) + "'s phone and email</div>"
+    + '<button class="btn primary" style="width:100%;justify-content:center" onclick="unlock(\'' + c.id + '\',\'' + escHtml(c.name) + '\',\'' + encodeURIComponent(c.email||'') + '\',\'' + encodeURIComponent(c.phone||'') + '\')">Unlock with 1 credit</button>'
+    + '</div>';
+  document.getElementById('modal-overlay').classList.add('open');
+  // Async: check if this candidate has a completed AI interview
+  checkForCompletedInterview(c.id);
+}
+
+function unlock(id, name, email, phone) {
+  document.getElementById('ubox').innerHTML =
+    '<div style="font-weight:600;color:var(--green);margin-bottom:10px;font-size:14px">✅ Contact unlocked!</div>'
+    + '<div class="detail-row"><span class="dk">Email</span><a href="mailto:' + decodeURIComponent(email) + '" style="font-size:13px;color:#185FA5">' + decodeURIComponent(email || name.split(' ')[0].toLowerCase() + '@email.com') + '</a></div>'
+    + '<div class="detail-row"><span class="dk">Phone</span><span style="font-size:13px">' + decodeURIComponent(phone || '+91 98XXX XXXXX') + '</span></div>';
+  showToast('Contact details unlocked!');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ===========================
+   HR: JOBS TAB (Phase 2)
+   =========================== */
+async function fetchHRJobs() {
+  if (!hrSession) { showHROnboarding(); return; }
+  const container = document.getElementById('jobs-container');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading your jobs...</div>';
+
+  try {
+    // Fetch jobs posted by this HR session
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/jobs?hr_id=eq.' + hrSession.id + '&order=created_at.desc&select=*',
+      { headers: getHeaders() }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    allJobs = await res.json();
+    if (DEBUG) console.log('HR Jobs fetched:', allJobs.length);
+    document.getElementById('s-jobs').textContent = allJobs.length;
+
+    // Fetch applicant counts for all jobs
+    if (allJobs.length > 0) {
+      const ids = allJobs.map(j => j.id).join(',');
+      const appRes = await fetch(
+        SUPABASE_URL + '/rest/v1/applications?select=job_id&job_id=in.(' + ids + ')',
+        { headers: getHeaders() }
+      );
+      if (appRes.ok) {
+        const apps = await appRes.json();
+        const counts = {};
+        apps.forEach(a => { counts[a.job_id] = (counts[a.job_id] || 0) + 1; });
+        allJobs.forEach(j => { j._applicants = counts[j.id] || 0; });
+      }
+    }
+
+    renderHRJobs();
+  } catch(e) {
+    if (DEBUG) console.error('fetchHRJobs:', e);
+    container.innerHTML = '<div class="empty">Could not load jobs.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+function renderHRJobs() {
+  const container = document.getElementById('jobs-container');
+  if (!allJobs.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <div style="font-size:2.5rem;margin-bottom:12px">💼</div>
+        <div style="font-weight:600;margin-bottom:6px">No jobs posted yet</div>
+        <div style="font-size:13px;margin-bottom:20px">Post your first job and start receiving applications from top Indian talent</div>
+        <button class="btn primary" onclick="openPostJobModal()" style="margin:0 auto">+ Post your first job</button>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="jobs-grid">' + allJobs.map(j => `
+    <div class="job-card" id="jc-${j.id}">
+      <div class="job-card-top">
+        <div style="min-width:0">
+          <div class="job-title">${escHtml(j.title)}</div>
+          <div class="job-company">${escHtml(j.company || (hrSession && hrSession.company) || '—')}</div>
+        </div>
+        <label class="toggle" title="${j.is_active ? 'Active' : 'Inactive'} — click to toggle">
+          <input type="checkbox" ${j.is_active ? 'checked' : ''} onchange="toggleJobActive('${j.id}', this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="job-meta-row">
+        ${j.location ? `<span class="job-meta">📍 ${escHtml(j.location)}</span>` : ''}
+        ${j.experience_required ? `<span class="job-meta">⏱ ${escHtml(j.experience_required)}</span>` : ''}
+        ${j.role ? `<span class="job-meta">🏷 ${escHtml(j.role)}</span>` : ''}
+      </div>
+      ${j.skills_required ? `<div class="tags" style="margin:10px 0">${j.skills_required.split(',').slice(0,3).map(s=>`<span class="tag">${escHtml(s.trim())}</span>`).join('')}</div>` : ''}
+      <div class="job-footer">
+        <span class="applicant-count">👥 ${j._applicants || 0} applicant${(j._applicants||0) !== 1 ? 's' : ''}</span>
+        <button class="btn primary" onclick="openApplicantsModal('${j.id}')">View Applicants →</button>
+      </div>
+    </div>
+  `).join('') + '</div>';
+}
+
+async function toggleJobActive(id, active) {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/jobs?id=eq.' + id, {
+      method: 'PATCH',
+      headers: getHeaders('return=minimal'),
+      body: JSON.stringify({ is_active: active })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const job = allJobs.find(j => j.id === id);
+    if (job) job.is_active = active;
+    showToast(active ? '✅ Job activated — candidates can see it' : '⏸ Job deactivated');
+    if (DEBUG) console.log('Job toggled:', id, active);
+  } catch(e) {
+    if (DEBUG) console.error('toggleJobActive:', e);
+    showToast('Failed to update job status');
+  }
+}
+
+/* ===== POST JOB MODAL ===== */
+function openPostJobModal() {
+  if (!hrSession) { showHROnboarding(); return; }
+  document.getElementById('post-job-overlay').classList.add('open');
+}
+
+function closePostJobModal(e) {
+  if (!e || e.target === document.getElementById('post-job-overlay')) {
+    document.getElementById('post-job-overlay').classList.remove('open');
+    document.getElementById('post-job-form').reset();
+    const btn = document.getElementById('pj-submit');
+    btn.disabled = false; btn.textContent = 'Post Job →';
+  }
+}
+
+async function postJob(e) {
+  e.preventDefault();
+  const title    = document.getElementById('pj-title').value.trim();
+  const role     = document.getElementById('pj-role').value;
+  const location = document.getElementById('pj-location').value.trim();
+  const experience = document.getElementById('pj-exp').value;
+  const skills   = document.getElementById('pj-skills').value.trim();
+  const description = document.getElementById('pj-desc').value.trim();
+
+  if (!title || !role) { showToast('Job title and role are required'); return; }
+
+  const btn = document.getElementById('pj-submit');
+  btn.disabled = true; btn.textContent = 'Posting...';
+
+  try {
+    // Insert job into Supabase
+    const res = await fetch(SUPABASE_URL + '/rest/v1/jobs', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        hr_id: hrSession.id,
+        title,
+        role,
+        location,
+        experience_required: experience,
+        skills_required: skills,
+        description,
+        company: hrSession.company,
+        is_active: true
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || 'Failed to post job');
+    }
+    if (DEBUG) console.log('Job posted successfully');
+    showToast('🎉 Job posted! Candidates can apply now');
+    closePostJobModal();
+    // Switch to Jobs tab and refresh
+    switchHRTab('jobs', document.getElementById('hr-tab-jobs'));
+  } catch(e) {
+    if (DEBUG) console.error('postJob:', e);
+    showToast('Error: ' + e.message);
+    btn.disabled = false; btn.textContent = 'Post Job →';
+  }
+}
+
+/* ===== APPLICANTS MODAL ===== */
+async function openApplicantsModal(jobId) {
+  const job = allJobs.find(j => j.id === jobId);
+  if (!job) return;
+
+  document.getElementById('app-modal-title').textContent = escHtml(job.title);
+  document.getElementById('app-modal-sub').textContent = escHtml(job.company || (hrSession && hrSession.company) || '') + (job.location ? ' · ' + job.location : '');
+  document.getElementById('app-list').innerHTML = '<div class="loading"><div class="spinner"></div>Loading applicants...</div>';
+  document.getElementById('applicants-overlay').classList.add('open');
+
+  try {
+    // Fetch applications with candidate data joined via foreign key
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/applications?job_id=eq.' + jobId
+      + '&select=id,status,applied_at,candidate_id,candidates(id,name,role,experience,location,skills,score)'
+      + '&order=applied_at.desc',
+      { headers: getHeaders() }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const applications = await res.json();
+    if (DEBUG) console.log('Applicants for job:', applications.length);
+
+    if (!applications.length) {
+      document.getElementById('app-list').innerHTML =
+        '<div class="empty" style="padding:2.5rem 1rem">'
+        + '<div style="font-size:2rem;margin-bottom:10px">📭</div>'
+        + '<div style="font-weight:600;margin-bottom:6px">No applicants yet</div>'
+        + '<div style="font-size:13px">Share this job opportunity to attract candidates</div>'
+        + '</div>';
+      return;
+    }
+
+    document.getElementById('app-list').innerHTML = applications.map((app, i) => {
+      const c = app.candidates || {};
+      return `<div class="applicant-row">
+        <div class="avatar ${COLORS[i % 5]}" style="width:38px;height:38px;font-size:12px;margin-bottom:0">${initials(c.name||'?')}</div>
+        <div class="app-info">
+          <div class="app-name">${escHtml(c.name || '—')}</div>
+          <div class="app-meta">${escHtml(c.role||'')}${c.location ? ' · ' + escHtml(c.location) : ''}${c.experience ? ' · ' + escHtml(c.experience) : ''}</div>
+          ${c.skills ? `<div class="tags" style="margin-top:6px;margin-bottom:0">${c.skills.split(',').slice(0,3).map(s=>`<span class="tag">${escHtml(s.trim())}</span>`).join('')}</div>` : ''}
+        </div>
+        <div class="app-right">
+          ${scorePill(c.score)}
+          <select class="status-select" onchange="updateApplicationStatus('${app.id}', this.value)">
+            <option value="applied"     ${app.status==='applied'     ?'selected':''}>Applied</option>
+            <option value="viewed"      ${app.status==='viewed'      ?'selected':''}>Viewed</option>
+            <option value="shortlisted" ${app.status==='shortlisted' ?'selected':''}>Shortlisted</option>
+            <option value="rejected"    ${app.status==='rejected'    ?'selected':''}>Rejected</option>
+            <option value="hired"       ${app.status==='hired'       ?'selected':''}>Hired 🎉</option>
+          </select>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    if (DEBUG) console.error('openApplicantsModal:', e);
+    document.getElementById('app-list').innerHTML =
+      '<div class="empty">Could not load applicants.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+function closeApplicantsModal(e) {
+  if (!e || e.target === document.getElementById('applicants-overlay'))
+    document.getElementById('applicants-overlay').classList.remove('open');
+}
+
+async function updateApplicationStatus(appId, status) {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/applications?id=eq.' + appId, {
+      method: 'PATCH',
+      headers: getHeaders('return=minimal'),
+      body: JSON.stringify({ status })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    showToast('Status updated → ' + status);
+    if (DEBUG) console.log('Application status updated:', appId, status);
+  } catch(e) {
+    if (DEBUG) console.error('updateApplicationStatus:', e);
+    showToast('Failed to update status');
+  }
+}
+
+/* ===========================
+   CANDIDATE: BROWSE JOBS (Phase 2)
+   =========================== */
+async function fetchActiveJobs() {
+  const container = document.getElementById('browse-jobs-container');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading open positions...</div>';
+
+  try {
+    // Fetch all active jobs ordered by newest first
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/jobs?is_active=eq.true&order=created_at.desc&select=*',
+      { headers: getHeaders() }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    activeJobs = await res.json();
+    if (DEBUG) console.log('Active jobs:', activeJobs.length);
+
+    // Check which ones this candidate has already applied to
+    let appliedJobIds = new Set();
+    if (myCandidateId) {
+      const appRes = await fetch(
+        SUPABASE_URL + '/rest/v1/applications?candidate_id=eq.' + myCandidateId + '&select=job_id',
+        { headers: getHeaders() }
+      );
+      if (appRes.ok) {
+        const apps = await appRes.json();
+        apps.forEach(a => appliedJobIds.add(a.job_id));
+      }
+    }
+
+    renderBrowseJobs(appliedJobIds);
+  } catch(e) {
+    if (DEBUG) console.error('fetchActiveJobs:', e);
+    container.innerHTML = '<div class="empty">Could not load jobs.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+function renderBrowseJobs(appliedJobIds = new Set()) {
+  const container = document.getElementById('browse-jobs-container');
+  if (!activeJobs.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <div style="font-size:2.5rem;margin-bottom:12px">🔍</div>
+        <div style="font-weight:600;margin-bottom:6px">No open positions yet</div>
+        <div style="font-size:13px">Companies are joining Talentswype. Check back soon!</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="jobs-grid">' + activeJobs.map(j => {
+    const applied = appliedJobIds.has(j.id);
+    return `<div class="job-card">
+      <div class="job-card-top">
+        <div style="min-width:0">
+          <div class="job-title">${escHtml(j.title)}</div>
+          <div class="job-company">${escHtml(j.company || '—')}</div>
+        </div>
+        <span class="job-badge">🟢 Hiring</span>
+      </div>
+      <div class="job-meta-row">
+        ${j.location ? `<span class="job-meta">📍 ${escHtml(j.location)}</span>` : ''}
+        ${j.experience_required ? `<span class="job-meta">⏱ ${escHtml(j.experience_required)}</span>` : ''}
+      </div>
+      ${j.description ? `<div class="job-desc">${escHtml(j.description)}</div>` : ''}
+      ${j.skills_required ? `<div class="tags" style="margin:8px 0">${j.skills_required.split(',').slice(0,3).map(s=>`<span class="tag">${escHtml(s.trim())}</span>`).join('')}</div>` : ''}
+      <button
+        class="btn ${applied ? 'saved' : 'primary'}"
+        style="width:100%;justify-content:center;margin-top:auto"
+        id="apply-btn-${j.id}"
+        ${applied ? 'disabled' : `onclick="applyToJob('${j.id}', this)"`}>
+        ${applied ? '✓ Applied' : 'Apply Now →'}
+      </button>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+async function applyToJob(jobId, btn) {
+  // Guard: candidate must have a profile
+  if (!myCandidateId) {
+    showToast('Create your profile first → My Profile tab');
+    switchCandTab('profile', document.getElementById('cand-tab-profile'));
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Applying...';
+
+  try {
+    // Insert application record
+    const res = await fetch(SUPABASE_URL + '/rest/v1/applications', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        candidate_id: myCandidateId,
+        job_id: jobId,
+        status: 'applied'
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      // Handle duplicate application (unique constraint)
+      if (err.code === '23505') {
+        btn.textContent = '✓ Applied';
+        btn.className = 'btn saved';
+        btn.disabled = true;
+        return;
+      }
+      throw new Error(err.message || 'Application failed');
+    }
+
+    btn.textContent = '✓ Applied';
+    btn.className = 'btn saved';
+    btn.disabled = true;
+    showToast('🎉 Application submitted! Good luck!');
+    if (DEBUG) console.log('Applied to job:', jobId);
+  } catch(e) {
+    if (DEBUG) console.error('applyToJob:', e);
+    btn.disabled = false;
+    btn.textContent = 'Apply Now →';
+    showToast('Error: ' + e.message);
+  }
+}
+
+/* ===========================
+   CANDIDATE: MY APPLICATIONS (Phase 2)
+   =========================== */
+async function fetchMyApplications() {
+  const container = document.getElementById('my-apps-container');
+
+  if (!myCandidateId) {
+    container.innerHTML = `
+      <div class="empty">
+        <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
+        <div style="font-weight:600;margin-bottom:6px">No profile found</div>
+        <div style="font-size:13px;margin-bottom:18px">Create your profile first to start applying to jobs</div>
+        <button class="btn primary" onclick="switchCandTab('profile', document.getElementById('cand-tab-profile'))">Create Profile →</button>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading your applications...</div>';
+
+  try {
+    // Fetch applications with job data joined
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/applications'
+      + '?candidate_id=eq.' + myCandidateId
+      + '&select=id,status,applied_at,jobs(id,title,company,role,location,experience_required)'
+      + '&order=applied_at.desc',
+      { headers: getHeaders() }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    myApplications = await res.json();
+    if (DEBUG) console.log('My applications:', myApplications.length);
+    renderMyApplications();
+  } catch(e) {
+    if (DEBUG) console.error('fetchMyApplications:', e);
+    container.innerHTML = '<div class="empty">Could not load applications.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+function renderMyApplications() {
+  const container = document.getElementById('my-apps-container');
+
+  if (!myApplications.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
+        <div style="font-weight:600;margin-bottom:6px">No applications yet</div>
+        <div style="font-size:13px;margin-bottom:18px">Browse open positions and apply with one click</div>
+        <button class="btn primary" onclick="switchCandTab('browse', document.getElementById('cand-tab-browse'))">Browse Jobs →</button>
+      </div>`;
+    return;
+  }
+
+  const STATUS_CONFIG = {
+    applied:     { label: '📨 Applied',         cls: 'status-applied' },
+    viewed:      { label: '👀 Profile Viewed',  cls: 'status-viewed' },
+    shortlisted: { label: '⭐ Shortlisted',      cls: 'status-shortlisted' },
+    rejected:    { label: '❌ Not selected',     cls: 'status-rejected' },
+    hired:       { label: '🎉 Hired!',           cls: 'status-hired' }
+  };
+
+  container.innerHTML = '<div class="apps-list">' + myApplications.map(app => {
+    const j = app.jobs || {};
+    const st = STATUS_CONFIG[app.status] || STATUS_CONFIG.applied;
+    const date = new Date(app.applied_at).toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    });
+    return `<div class="app-card">
+      <div class="app-card-left" style="flex:1;min-width:0">
+        <div class="app-job-title">${escHtml(j.title || '—')}</div>
+        <div class="app-job-meta">${escHtml(j.company || '—')}${j.location ? ' · ' + escHtml(j.location) : ''}${j.experience_required ? ' · ' + escHtml(j.experience_required) : ''}</div>
+        <div style="font-size:12px;color:var(--text-hint);margin-top:4px">Applied ${date}</div>
+      </div>
+      <span class="status-badge ${st.cls}">${st.label}</span>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+/* ===========================
+   CANDIDATE: SUBMIT PROFILE (Phase 1 updated)
+   =========================== */
+async function submitProfile() {
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const role  = document.getElementById('f-role').value;
+  if (!name || !email || !role) {
+    showCandError('Please fill in your name, email, and role.');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/candidates', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        name, email, role,
+        experience: document.getElementById('f-exp').value,
+        location:   document.getElementById('f-location').value.trim(),
+        phone:      document.getElementById('f-phone').value.trim(),
+        skills:     document.getElementById('f-skills').value.trim(),
+        bio:        document.getElementById('f-bio').value.trim(),
+        score: 0
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.message || 'Submission failed');
+    }
+    const data = await res.json();
+
+    // Save candidate ID so they can apply to jobs
+    if (data && data[0] && data[0].id) {
+      myCandidateId = data[0].id;
+      localStorage.setItem('ts_candidate_id', myCandidateId);
+      if (DEBUG) console.log('Candidate ID saved:', myCandidateId);
+    }
+
+    document.getElementById('success-msg').style.display = 'block';
+    document.getElementById('error-msg').style.display = 'none';
+    btn.style.display = 'none';
+    showToast('🎉 Profile submitted! Welcome to Talentswype');
+    updateCandWelcomeBar(document.getElementById('f-name').value.trim());
+    await fetchCandidates(); // Refresh HR view too
+  } catch(e) {
+    if (DEBUG) console.error('submitProfile:', e);
+    showCandError('Error: ' + e.message);
+    btn.disabled = false; btn.textContent = 'Submit my profile →';
+  }
+}
+
+function showCandError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+/* ===== PAGE NAVIGATION ===== */
+function switchPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+
+  if (page === 'apply') {
+    // Always land on Dashboard tab
+    const dashBtn = document.getElementById('cand-tab-dashboard');
+    switchCandTab('dashboard', dashBtn);
+  }
+}
+
+/* ===== INIT ===== */
+function init() {
+  if (DEBUG) console.log('Talentswype initializing...');
+
+  // Restore sessions from localStorage
+  initHRSession();
+  initCandidateSession();
+
+  // Restore shortlist
+  const savedShortlist = localStorage.getItem('ts_shortlisted');
+  if (savedShortlist) {
+    try {
+      shortlisted = new Set(JSON.parse(savedShortlist));
+      document.getElementById('s-short').textContent = shortlisted.size;
+    } catch(e) {
+      shortlisted = new Set();
+    }
+  }
+
+  // Show HR onboarding if no session exists
+  if (!hrSession) {
+    document.getElementById('hr-onboard-overlay').classList.add('open');
+  }
+
+  // Load candidates for HR grid
+  fetchCandidates();
+}
+
+/* ===========================
+   PHASE 3: SEND AI INTERVIEW (HR side)
+   =========================== */
+async function openSendInterviewModal(candidateId) {
+  if (!hrSession) { showHROnboarding(); return; }
+  const c = allCandidates.find(x => x.id === candidateId);
+  if (!c) return;
+  interviewTargetCandidate = c;
+
+  document.getElementById('si-cand-name').textContent = c.name;
+  document.getElementById('si-cand-role').textContent = c.role || '';
+  document.getElementById('si-result').innerHTML = '';
+
+  const btn = document.getElementById('si-send-btn');
+  btn.disabled = false; btn.textContent = 'Send Interview Invitation →';
+
+  // Populate jobs dropdown
+  const sel = document.getElementById('si-job-select');
+  sel.innerHTML = '<option value="">General Assessment — no specific job</option>';
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/jobs?hr_id=eq.' + hrSession.id + '&is_active=eq.true&select=id,title', { headers: getHeaders() });
+    if (res.ok) {
+      const jobs = await res.json();
+      jobs.forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j.id; opt.textContent = j.title;
+        sel.appendChild(opt);
+      });
+    }
+  } catch(e) { /* ignore */ }
+
+  document.getElementById('send-interview-overlay').classList.add('open');
+}
+
+function closeSendInterviewModal(e) {
+  if (!e || e.target === document.getElementById('send-interview-overlay'))
+    document.getElementById('send-interview-overlay').classList.remove('open');
+}
+
+async function sendInterview() {
+  const c = interviewTargetCandidate;
+  if (!c) return;
+  const jobId = document.getElementById('si-job-select').value || null;
+  const btn   = document.getElementById('si-send-btn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+
+  try {
+    // 1. Create interview record
+    const res = await fetch(SUPABASE_URL + '/rest/v1/interviews', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({ candidate_id: c.id, job_id: jobId, status: 'invited', language: 'en' })
+    });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.message || 'DB error'); }
+    const [iv] = await res.json();
+    if (DEBUG) console.log('Interview created:', iv.id);
+
+    // 2. Build unique interview link (works for both local file:// and hosted http://)
+    const isFile = window.location.protocol === 'file:';
+    const base   = isFile
+      ? window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1)
+      : window.location.origin + '/';
+    const link = base + 'interview.html?id=' + iv.id;
+
+    // 3. Fetch job title for email
+    let jobTitle = '';
+    if (jobId) {
+      try {
+        const jr = await fetch(SUPABASE_URL + '/rest/v1/jobs?id=eq.' + jobId + '&select=title', { headers: getHeaders() });
+        if (jr.ok) { const [j] = await jr.json(); jobTitle = j ? j.title : ''; }
+      } catch(e) {}
+    }
+
+    // 4. Send email via Resend
+    let emailSent = false;
+    try {
+      const emailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + RESEND_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: 'Talentswype <onboarding@resend.dev>',
+          to: [c.email],
+          subject: 'AI Interview Invitation' + (jobTitle ? ' — ' + jobTitle : '') + ' | ' + hrSession.company,
+          html: buildInviteEmail(c, jobTitle, hrSession.company, link)
+        })
+      });
+      emailSent = emailRes.ok;
+      if (!emailSent && DEBUG) { const er = await emailRes.json(); console.warn('Resend error:', er); }
+    } catch(emailErr) { if (DEBUG) console.warn('Email send error:', emailErr); }
+
+    // 5. Show result (link always shown regardless of email)
+    const resultEl = document.getElementById('si-result');
+    resultEl.innerHTML =
+      '<div style="background:var(--green-light);border:1px solid rgba(29,158,117,0.3);border-radius:var(--radius-sm);padding:1rem;margin-top:1rem">'
+      + '<div style="font-weight:600;color:var(--green-dark);margin-bottom:8px">'
+      + (emailSent ? '✅ Invitation emailed to ' + escHtml(c.email) : '⚠️ Email failed — share this link directly') + '</div>'
+      + '<div id="iv-link-display" style="font-size:11px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;word-break:break-all;font-family:monospace;margin-bottom:8px;user-select:all"></div>'
+      + '<button class="btn" id="iv-copy-btn" style="font-size:11px;width:100%;justify-content:center">📋 Copy interview link</button>'
+      + '</div>';
+    // Set link text safely (no escHtml so URL stays clean)
+    document.getElementById('iv-link-display').textContent = link;
+    document.getElementById('iv-copy-btn').onclick = () => {
+      navigator.clipboard.writeText(link).then(() => showToast('Link copied!'));
+    };
+
+    btn.textContent = '✓ Done';
+    // Update card button
+    const cardBtn = document.getElementById('si-btn-' + c.id);
+    if (cardBtn) { cardBtn.textContent = '✓ Interview Sent'; cardBtn.disabled = true; }
+    // Update stat
+    const aiStat = document.getElementById('s-ai');
+    aiStat.textContent = (parseInt(aiStat.textContent) || 0) + 1;
+    showToast('Interview ' + (emailSent ? 'emailed to ' : 'link created for ') + c.name);
+
+  } catch(e) {
+    if (DEBUG) console.error('sendInterview:', e);
+    showToast('Error: ' + e.message);
+    btn.disabled = false; btn.textContent = 'Send Interview Invitation →';
+  }
+}
+
+function buildInviteEmail(candidate, jobTitle, company, url) {
+  const first = escHtml(candidate.name.split(' ')[0]);
+  return `<!DOCTYPE html><html><body style="font-family:sans-serif;background:#f5f5f5;padding:20px;margin:0">
+<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+  <div style="background:#1D9E75;padding:28px 32px">
+    <div style="color:#fff;font-size:22px;font-weight:800;letter-spacing:-0.5px">Talentswype</div>
+    <div style="color:rgba(255,255,255,0.8);font-size:13px;margin-top:4px">AI Recruitment for India</div>
+  </div>
+  <div style="padding:32px">
+    <p style="font-size:16px;margin-bottom:16px;font-weight:600">Hi ${first},</p>
+    <p style="color:#444;line-height:1.7;margin-bottom:20px">
+      <strong>${escHtml(company)}</strong> has invited you to complete an AI-powered video interview${jobTitle ? ' for the <strong>' + escHtml(jobTitle) + '</strong> position' : ''}.
+    </p>
+    <div style="text-align:center;margin:28px 0">
+      <a href="${url}" style="background:#1D9E75;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px;display:inline-block">Start Your Interview →</a>
+    </div>
+    <div style="background:#f8f9fa;border-radius:8px;padding:16px;margin:20px 0">
+      <p style="margin:0 0 8px;font-size:13px;font-weight:600;color:#333">What to expect:</p>
+      <ul style="font-size:13px;color:#666;margin:0;padding-left:20px;line-height:2">
+        <li>6 AI-generated role-specific questions</li>
+        <li>90 seconds per video answer</li>
+        <li>~15 minutes total</li>
+        <li>Complete in one quiet sitting</li>
+      </ul>
+    </div>
+    <p style="font-size:12px;color:#999;margin-top:24px;border-top:1px solid #eee;padding-top:16px">
+      Powered by <strong>Talentswype</strong> · AI Recruitment for India<br>
+      If the button doesn't work, copy this link: <a href="${url}" style="color:#1D9E75">${url}</a>
+    </p>
+  </div>
+</div></body></html>`;
+}
+
+/* ===== CHECK FOR COMPLETED INTERVIEW (in candidate modal) ===== */
+async function checkForCompletedInterview(candidateId) {
+  try {
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/interviews?candidate_id=eq.' + candidateId + '&status=eq.completed&limit=1&select=id',
+      { headers: getHeaders() }
+    );
+    if (!res.ok) return;
+    const interviews = await res.json();
+    if (interviews && interviews[0]) {
+      const ubox = document.getElementById('ubox');
+      if (ubox) {
+        const reportBtn = document.createElement('button');
+        reportBtn.className = 'btn';
+        reportBtn.style.cssText = 'width:100%;justify-content:center;margin-top:10px;color:var(--green);border-color:rgba(29,158,117,0.3);font-weight:600';
+        reportBtn.innerHTML = '📊 View AI Interview Report';
+        reportBtn.onclick = () => openAIReportModal(candidateId);
+        ubox.parentNode.insertBefore(reportBtn, ubox);
+      }
+    }
+  } catch(e) { /* ignore */ }
+}
+
+/* ===== AI REPORT MODAL ===== */
+async function openAIReportModal(candidateId) {
+  document.getElementById('report-modal-overlay').classList.add('open');
+  document.getElementById('report-modal-body').innerHTML = '<div class="loading"><div class="spinner"></div>Loading AI report...</div>';
+
+  try {
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/interviews?candidate_id=eq.' + candidateId + '&status=eq.completed&order=completed_at.desc&limit=1&select=*',
+      { headers: getHeaders() }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const interviews = await res.json();
+    if (!interviews || !interviews[0]) {
+      document.getElementById('report-modal-body').innerHTML = '<div class="empty">No completed interview found for this candidate.</div>';
+      return;
+    }
+    renderAIReport(interviews[0]);
+  } catch(e) {
+    document.getElementById('report-modal-body').innerHTML = '<div class="empty">Could not load report.<br><small>' + e.message + '</small></div>';
+  }
+}
+
+function renderAIReport(iv) {
+  const answers = iv.answers || [];
+  const score   = iv.overall_score || 0;
+  const flags   = iv.proctoring_flags || [];
+  const scoreColor = score >= 80 ? 'var(--green)' : score >= 60 ? '#854F0B' : '#A32D2D';
+
+  let html = `<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)">
+    <div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px">Overall AI Score</div>
+      <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:${scoreColor};line-height:1">${score}<span style="font-size:18px;color:var(--text-muted)">/100</span></div>
+    </div>
+    ${flags.length
+      ? '<div style="background:#FCEBEB;border:1px solid #F09595;border-radius:8px;padding:8px 12px;font-size:12px;color:#A32D2D;font-weight:500">⚠️ ' + flags.length + ' flag' + (flags.length > 1 ? 's' : '') + ' detected</div>'
+      : '<div style="background:var(--green-light);border:1px solid rgba(29,158,117,0.3);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--green-dark);font-weight:500">✅ Clean session</div>'}
+  </div>`;
+
+  if (answers.length) {
+    html += '<div style="font-family:\'Syne\',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:10px">Per-Question Breakdown</div>';
+    answers.forEach((a, i) => {
+      const ev = a.evaluation || {};
+      const qs = (ev.score || 0) * 10;
+      const qc = qs >= 80 ? 'var(--green)' : qs >= 60 ? '#854F0B' : '#A32D2D';
+      html += `<div style="display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:${qc};min-width:42px;line-height:1.2">${qs}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;margin-bottom:3px">Q${i + 1}: ${escHtml(a.question || '')}</div>
+          ${a.transcript ? `<div style="font-size:12px;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5">"${escHtml(a.transcript)}"</div>` : ''}
+          ${ev.strengths ? `<div style="font-size:11px;color:var(--green-dark);margin-top:5px">✓ ${escHtml(ev.strengths)}</div>` : ''}
+          ${ev.red_flags ? `<div style="font-size:11px;color:#A32D2D;margin-top:2px">⚠ ${escHtml(ev.red_flags)}</div>` : ''}
+        </div>
+        ${a.video_url ? `<a href="${a.video_url}" target="_blank" class="btn" style="font-size:11px;flex-shrink:0;padding:5px 10px">▶ Watch</a>` : ''}
+      </div>`;
+    });
+    html += '<br>';
+  }
+
+  if (iv.ai_report) {
+    html += `<div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:10px">Full HR Evaluation Report</div>
+      <div style="font-size:13px;line-height:1.8;color:var(--text);white-space:pre-wrap;background:var(--bg);border-radius:var(--radius-sm);padding:1.25rem;border:1px solid var(--border)">${escHtml(iv.ai_report)}</div>`;
+  }
+
+  if (flags.length) {
+    html += `<div style="margin-top:1.25rem"><div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#A32D2D;margin-bottom:8px">⚠️ Proctoring Events</div>
+      ${flags.map(f => `<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--border);color:var(--text-muted)">${escHtml(f.type.replace(/_/g,' '))} — ${new Date(f.timestamp).toLocaleTimeString('en-IN')}</div>`).join('')}</div>`;
+  }
+
+  document.getElementById('report-modal-body').innerHTML = html;
+  document.getElementById('report-modal-title').textContent = 'AI Report — ' + (answers.length ? answers.length + ' Questions' : '');
+}
+
+function closeReportModal(e) {
+  if (!e || e.target === document.getElementById('report-modal-overlay'))
+    document.getElementById('report-modal-overlay').classList.remove('open');
+}
+
+init();
+</script>
+</body>
+</html>
